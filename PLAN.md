@@ -1,0 +1,123 @@
+# Bitácora: plan de arquitectura e implementación
+
+Plan técnico de la versión 1. El **qué** está en [SPEC.md](SPEC.md); aquí está el **cómo**. Los identificadores `CA-nn` son los criterios de aceptación del SPEC.
+
+## 1. Stack
+
+**Elegido: Vite + TypeScript + Preact + `vite-plugin-pwa`.**
+
+| | A. Vite + TypeScript + Preact (elegida) | B. JavaScript puro sin compilación |
+|---|---|---|
+| Interfaz | Componentes con estado reactivo; el formulario recalcula en vivo | DOM manual |
+| PWA | El plugin genera el service worker y la lista de archivos a cachear | Service worker escrito a mano |
+| Tipos | TypeScript protege el modelo con campos opcionales según el tipo | Sin tipos |
+| Gráficos | SVG propio como componentes | SVG propio con `createElementNS` |
+
+Motivo: cuatro pantallas, un filtro compartido y un formulario con cálculo en vivo se resuelven mejor con una interfaz reactiva. No se usa ninguna librería de gráficos (SPEC 6.4: sin recursos externos).
+
+Herramientas de prueba: **Vitest** (unitarios), **fake-indexeddb** (almacenamiento) y **Playwright** (extremo a extremo).
+
+Versiones comprobadas el 2026-12-17 contra npm, con Node 24: Vite 8.4, `vite-plugin-pwa` 2.0, `@preact/preset-vite` 2.10, Preact 11.3, Vitest 5.1, TypeScript 7.0, Playwright 1.66, fake-indexeddb 6.2.
+
+## 2. Estructura de carpetas
+
+```
+Bitacora/
+├─ SPEC.md  PLAN.md
+├─ index.html  package.json  tsconfig.json  vite.config.ts  playwright.config.ts
+├─ public/                 iconos de la PWA
+├─ src/
+│  ├─ domain/              PURO: sin DOM, sin IndexedDB, sin Date global
+│  │  ├─ tipos.ts          Registro, Avion, Filtro
+│  │  ├─ tiempo.ts         "HH:mm" ↔ minutos, minutos → "h:mm"
+│  │  ├─ cuentahoras.ts    décimas enteras ↔ texto, equivalente h:mm
+│  │  ├─ calculos.ts       bloque, vuelo, cuentahoras y consumo por registro
+│  │  ├─ totales.ts        agrupar por mes/año/total, aplicar filtro
+│  │  ├─ validacion.ts     errores E1–E9 y aviso A1
+│  │  ├─ graficos.ts       series de datos de los 4 gráficos
+│  │  ├─ csv.ts            exportar y parsear (SPEC 7.1 y 7.4)
+│  │  └─ copia.ts          JSON: crear, validar y fusionar
+│  ├─ data/                IndexedDB
+│  │  ├─ db.ts  migraciones.ts  repositorio.ts
+│  ├─ ui/
+│  │  ├─ pantallas/        Vuelos, Formulario, Totales, Graficos, Ajustes
+│  │  ├─ componentes/      FiltroAvion, Tarjeta, Grafico SVG...
+│  │  └─ estado.ts         filtro global y año elegido
+│  ├─ main.tsx  app.tsx
+└─ tests/
+   ├─ unit/                espejo de src/domain y src/data
+   └─ e2e/                 alta-vuelo.spec.ts
+```
+
+**Regla de dependencias:** `domain` no importa nada del resto; `data` importa solo tipos de `domain`; `ui` usa ambos. Un test unitario comprueba que `domain` no importa `data` ni `ui`.
+
+## 3. Modelo de datos y almacenamiento
+
+- **Base** `bitacora`. La versión numérica de IndexedDB es la **versión del esquema**.
+- **Almacenes**:
+  - `registros`: clave `id`, con índices por `fecha` y `matricula`.
+  - `aviones`: clave `matricula`.
+  - `meta`: pares clave y valor (por ejemplo, el último avión usado).
+- **Migraciones**: lista ordenada `migraciones[n]`. En `onupgradeneeded` se ejecutan las que faltan, desde la versión guardada hasta la actual.
+  - Añadir un campo **opcional** no requiere migración: el código lee con un valor por defecto.
+  - Cambiar la forma de los datos sube la versión y migra dentro de esa misma transacción.
+  - Las migraciones son **síncronas**: dentro de `onupgradeneeded` la transacción se cierra si se espera a promesas ajenas a IndexedDB.
+- **Formato de guardado**: como en el SPEC (`"10:00"`, `1234.5`, `28.0`), para que JSON y CSV sean legibles. Una única función convierte a **minutos y décimas enteras** al entrar en `domain` (con `Math.round`) y de vuelta al guardar.
+- **Copia JSON**: su campo `version` sigue la misma numeración. Restaurar una copia antigua pasa por `migrarCopia()`, una función pura que reutiliza los pasos de migración.
+
+## 4. Cálculos: funciones puras
+
+Viven en `src/domain/`, con entrada y salida en datos simples:
+
+```
+bloqueMin(reg) → number           vueloMin(reg) → number | null
+cuentahorasDec(reg) → number      consumoLh(reg) → number | null   // null si bloque = 0
+totales(registros, periodo, filtro) → Totales
+validar(registro, hoy) → { errores, avisos }   // "hoy" se recibe como parámetro
+```
+
+La fecha de hoy se pasa como argumento (regla E7) para que los tests no dependan del reloj. La interfaz solo llama a estas funciones y da formato al resultado.
+
+## 5. Estrategia de tests
+
+- **Unitarios (Vitest).** Cada ejemplo y criterio numérico del SPEC es un caso:
+  - Ejemplos 1, 2 y 3.
+  - Límites de A1: diferencias de 5, 6 y 7 minutos.
+  - `0:40 + 0:50 = 1:30`, bloque 0 y periodo sin registros.
+  - Ida y vuelta del CSV (CA-30).
+  - Migraciones con `fake-indexeddb`: base en la versión 1 con datos, abrir con la versión 2 y comprobar que no se pierde nada.
+- **Extremo a extremo (Playwright)**, con un móvil de 360×800 contra `vite build` + `vite preview` (el service worker solo existe en la versión compilada):
+  1. Abrir la app y pulsar "Nuevo".
+  2. Rellenar el ejemplo 1 y comprobar el cálculo en vivo (`1:35`, `1:15`, `1,4 h (1:24)`, `17,7 L/h`) y el aviso A1.
+  3. Guardar y ver el vuelo en la lista y el total de marzo.
+  4. Recargar y comprobar que persiste.
+  5. Cortar la red (`context.setOffline(true)`) y repetir la lectura.
+
+Reglas de trabajo: antes de dar una iteración por terminada se ejecutan los tests y se muestra su salida. Cada iteración termina en un commit en español con formato convencional (`feat:`, `fix:`, `docs:`, `test:`).
+
+## 6. Iteraciones
+
+Estado: `[ ]` pendiente, `[x]` terminada.
+
+| # | Estado | Iteración | Terminada cuando |
+|---|---|---|---|
+| 0 | [ ] | Esqueleto: Vite, TypeScript, Preact, Vitest, Playwright, manifiesto y service worker | `npm test` pasa con un test trivial y `npm run build` genera la PWA |
+| 1 | [ ] | Dominio: tiempo, cuentahoras y cálculos por registro | CA-01, CA-02 y CA-12 pasan como unitarios |
+| 2 | [ ] | Dominio: totales y filtro | CA-03, CA-13, CA-14 y la lógica de CA-24 |
+| 3 | [ ] | Dominio: validaciones y avisos | CA-04 a CA-09, CA-07 y los límites de CA-23 |
+| 4 | [ ] | Almacenamiento: IndexedDB, esquema 1, catálogo y migraciones | CA-11 y CA-17 a nivel de datos, y test de migración |
+| 5 | [ ] | Lista y formulario con cálculo en vivo | El test E2E del alta de un vuelo pasa |
+| 6 | [ ] | Totales y filtro global | CA-15 y CA-24 en pantalla |
+| 7 | [ ] | Gráficos | CA-25 a CA-29 |
+| 8 | [ ] | Exportar CSV, copia JSON y restaurar | CA-18 a CA-21 y CA-36 |
+| 9 | [ ] | Importar CSV | CA-30 a CA-35 |
+| 10 | [ ] | Pulido PWA: offline, instalación y 360 px | CA-10 y CA-22 |
+
+Cobertura: los 36 criterios del SPEC están asignados a alguna iteración. CA-23 (campos opcionales del vuelo) se completa en la iteración 5 en pantalla y CA-16 (confirmar el borrado) en la iteración 5 también.
+
+## 7. Decisiones tomadas
+
+- Stack A, con Preact y sin librería de gráficos.
+- Datos guardados con los valores legibles del SPEC; los enteros solo existen dentro de `domain`.
+- El esqueleto se crea en la raíz de `Bitacora`, junto a `SPEC.md`.
+- Playwright se incluye como dependencia desde la iteración 0, pero la descarga del navegador (unos cientos de MB) se hace en la iteración 5, cuando hace falta el primer test E2E.

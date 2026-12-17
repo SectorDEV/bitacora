@@ -135,3 +135,35 @@ export function importarFilas(
     return { anadidos: nuevos.length, omitidos, avionesNuevos: avionesNuevos.length };
   });
 }
+
+/** Añade un avión al catálogo. Falla si ya existe esa matrícula (la matrícula es la clave). */
+export async function anadirAvion(db: BitacoraDB, avion: Avion): Promise<void> {
+  await db.aviones.add(avion);
+}
+
+/**
+ * Cambia una entrada del catálogo (modelo y/o matrícula). Si cambia la matrícula, la entrada
+ * se borra y se crea con la nueva, y el "último avión usado" la sigue. Los registros ya
+ * guardados NO se tocan: llevan su propia copia de avion y matricula (CA-17).
+ */
+export function reemplazarAvion(db: BitacoraDB, matriculaAnterior: string, nuevo: Avion): Promise<void> {
+  return db.transaction("rw", db.aviones, db.meta, async () => {
+    if (nuevo.matricula !== matriculaAnterior) {
+      if (await db.aviones.get(nuevo.matricula)) throw new Error("Ya hay un avión con esa matrícula.");
+      await db.aviones.delete(matriculaAnterior);
+      const ultimo = await db.meta.get(CLAVE_ULTIMO_AVION);
+      if (ultimo?.valor === matriculaAnterior) await db.meta.put({ clave: CLAVE_ULTIMO_AVION, valor: nuevo.matricula });
+    }
+    await db.aviones.put(nuevo);
+  });
+}
+
+/** Borra una entrada del catálogo. No modifica ningún registro (CA-17). */
+export async function borrarAvion(db: BitacoraDB, matricula: string): Promise<void> {
+  await db.aviones.delete(matricula);
+}
+
+/** Cuántos registros usan una matrícula (para avisar al borrar o renombrar). */
+export function contarRegistros(db: BitacoraDB, matricula: string): Promise<number> {
+  return db.registros.where("matricula").equals(matricula).count();
+}

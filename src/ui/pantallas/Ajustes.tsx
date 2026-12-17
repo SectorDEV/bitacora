@@ -4,6 +4,7 @@ import { importarFilas, leerTodo, restaurarCopia } from "../../data/repositorio"
 import { crearCopia, validarCopia } from "../../domain/copia";
 import { aCsv } from "../../domain/csv";
 import { leerCsv } from "../../domain/importacion";
+import { CatalogoAviones } from "../componentes/CatalogoAviones";
 import { descargar } from "../descarga";
 import { hoyLocal } from "../fecha";
 
@@ -160,6 +161,8 @@ export function Ajustes({ db }: { db: BitacoraDB }) {
           seguridad de vez en cuando.
         </p>
       </section>
+
+      <CatalogoAviones db={db} />
 
       <section class="ajustes-grupo">
         <h2>Exportar</h2>

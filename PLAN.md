@@ -41,6 +41,7 @@ Bitacora/
 │  │  ├─ periodos.ts       desplazar mes y texto "marzo de 2026"
 │  │  ├─ lista.ts          orden (más reciente primero) y datos de cada fila
 │  │  ├─ graficos.ts       series de datos de los 4 gráficos
+│  │  ├─ catalogo.ts       validar entradas del catálogo de aviones
 │  │  ├─ csv.ts            exportar (SPEC 7.1)
 │  │  ├─ importacion.ts    leer CSV, validar filas y duplicados (SPEC 7.4)
 │  │  └─ copia.ts          JSON: crear, validar y fusionar
@@ -124,6 +125,7 @@ Estado: `[ ]` pendiente, `[x]` terminada.
 | 8 | [x] | Exportar CSV, copia JSON y restaurar | CA-18 a CA-21 y CA-36 |
 | 9 | [x] | Importar CSV | CA-30 a CA-35 |
 | 10 | [x] | Pulido PWA: iconos, aviso de versión nueva, offline y E2E a 390×844 | CA-10 y CA-22 |
+| 11 | [x] | Catálogo de aviones editable: añadir, renombrar y borrar en Ajustes (SPEC 6.5; adelantada a petición del usuario) | CA-17 en pantalla: borrar o renombrar no cambia los registros |
 
 Cobertura: los 36 criterios del SPEC están asignados a alguna iteración. CA-23 (campos opcionales del vuelo) se completa en la iteración 5 en pantalla y CA-16 (confirmar el borrado) en la iteración 5 también.
 

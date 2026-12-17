@@ -5,7 +5,7 @@ import {
   guardarRegistro,
   listarAviones,
   ultimoAvion,
-  ultimoVuelo,
+  ultimoRegistro,
 } from "../../data/repositorio";
 import {
   calculoVivo,
@@ -57,9 +57,9 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
   );
   const vivo = useMemo(() => calculoVivo(form), [form]);
 
-  /** Cuentahoras de inicio propuesto: el de fin del último vuelo de esa matrícula. */
+  /** Cuentahoras de inicio propuesto: el de fin del último registro (vuelo o mantenimiento) de esa matrícula. */
   async function propuestaInicio(matricula: string): Promise<string> {
-    const ultimo = await ultimoVuelo(db, matricula);
+    const ultimo = await ultimoRegistro(db, matricula);
     return ultimo ? cuentahorasATexto(ultimo.cuentahorasFin) : "";
   }
 
@@ -246,7 +246,7 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
           error={ver("cuentahorasInicio")}
           ayuda={
             !inicioManual && form.cuentahorasInicio
-              ? "Propuesto: cuentahoras final del último vuelo."
+              ? "Propuesto: cuentahoras final del último registro."
               : undefined
           }
         >

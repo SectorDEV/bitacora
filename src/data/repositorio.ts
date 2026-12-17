@@ -1,7 +1,7 @@
 // Operaciones de lectura y escritura sobre la base. Sin lógica de cálculo:
 // eso vive en src/domain/.
 import type { BitacoraDB, Avion } from "./db";
-import type { Registro, Vuelo } from "../domain/tipos";
+import type { Registro } from "../domain/tipos";
 
 const CLAVE_ULTIMO_AVION = "ultimoAvion";
 
@@ -28,12 +28,15 @@ export async function ultimoAvion(db: BitacoraDB): Promise<Avion | undefined> {
   return meta ? db.aviones.get(meta.valor) : undefined;
 }
 
-/** Vuelo más reciente de una matrícula (por fecha y luego hora de inicio). */
-export async function ultimoVuelo(db: BitacoraDB, matricula: string): Promise<Vuelo | undefined> {
+/**
+ * Registro más reciente de una matrícula, de cualquier tipo (por fecha y luego hora
+ * de inicio). Su cuentahoras final es la propuesta de inicio del siguiente registro:
+ * el cuentahoras avanza con los vuelos y con los mantenimientos.
+ */
+export async function ultimoRegistro(db: BitacoraDB, matricula: string): Promise<Registro | undefined> {
   const registros = await db.registros.where("matricula").equals(matricula).toArray();
-  const vuelos = registros.filter((r): r is Vuelo => r.tipo === "vuelo");
-  vuelos.sort((a, b) => (a.fecha + a.horaInicio).localeCompare(b.fecha + b.horaInicio));
-  return vuelos.at(-1);
+  registros.sort((a, b) => (a.fecha + a.horaInicio).localeCompare(b.fecha + b.horaInicio));
+  return registros.at(-1);
 }
 
 /** Todos los registros (la lista los ordena con el dominio). */

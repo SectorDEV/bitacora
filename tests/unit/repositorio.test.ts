@@ -8,7 +8,7 @@ import {
   listarRegistros,
   obtenerRegistro,
   ultimoAvion,
-  ultimoVuelo,
+  ultimoRegistro,
 } from "../../src/data/repositorio";
 import type { Mantenimiento, Vuelo } from "../../src/domain/tipos";
 
@@ -77,26 +77,37 @@ describe("guardarRegistro", () => {
   });
 });
 
-describe("ultimoVuelo (propuesta de cuentahoras de inicio)", () => {
-  it("sin vuelos: undefined", async () => {
-    expect(await ultimoVuelo(db, "EC-ABC")).toBeUndefined();
+describe("ultimoRegistro (propuesta de cuentahoras de inicio)", () => {
+  it("sin registros: undefined", async () => {
+    expect(await ultimoRegistro(db, "EC-ABC")).toBeUndefined();
   });
   it("el más reciente por fecha y hora de inicio, de esa matrícula", async () => {
     await guardarRegistro(db, vuelo("viejo", "2026-03-14", "10:00", 100));
     await guardarRegistro(db, vuelo("tarde", "2026-03-15", "15:00", 102));
     await guardarRegistro(db, vuelo("temprano", "2026-03-15", "08:00", 101));
     await guardarRegistro(db, vuelo("otro", "2026-04-01", "08:00", 999, { matricula: "EC-XYZ" }));
-    expect((await ultimoVuelo(db, "EC-ABC"))?.id).toBe("tarde");
-    expect((await ultimoVuelo(db, "EC-XYZ"))?.cuentahorasFin).toBe(999);
+    expect((await ultimoRegistro(db, "EC-ABC"))?.id).toBe("tarde");
+    expect((await ultimoRegistro(db, "EC-XYZ"))?.cuentahorasFin).toBe(999);
   });
-  it("ignora los mantenimientos", async () => {
+  it("incluye los mantenimientos: el cuentahoras avanza con ellos", async () => {
     await guardarRegistro(db, vuelo("v", "2026-03-14", "10:00", 100));
     const m: Mantenimiento = {
       ...base, id: "m", tipo: "mantenimiento", fecha: "2026-03-20", horaInicio: "09:00", horaFin: "09:25",
       cuentahorasInicio: 100, cuentahorasFin: 100.4, consumidoL: 6,
     };
     await guardarRegistro(db, m);
-    expect((await ultimoVuelo(db, "EC-ABC"))?.id).toBe("v");
+    const ultimo = await ultimoRegistro(db, "EC-ABC");
+    expect(ultimo?.id).toBe("m");
+    expect(ultimo?.cuentahorasFin).toBe(100.4);
+  });
+  it("si el vuelo es posterior al mantenimiento, manda el vuelo", async () => {
+    const m: Mantenimiento = {
+      ...base, id: "m", tipo: "mantenimiento", fecha: "2026-03-10", horaInicio: "09:00", horaFin: "09:25",
+      cuentahorasInicio: 99, cuentahorasFin: 99.4, consumidoL: 6,
+    };
+    await guardarRegistro(db, m);
+    await guardarRegistro(db, vuelo("v", "2026-03-14", "10:00", 100));
+    expect((await ultimoRegistro(db, "EC-ABC"))?.id).toBe("v");
   });
 });
 

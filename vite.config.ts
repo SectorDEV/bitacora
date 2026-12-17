@@ -9,7 +9,7 @@ export default defineConfig({
       // La app avisa ("Hay una versión nueva") y el usuario decide cuándo actualizar:
       // así no se recarga a mitad de rellenar un formulario.
       registerType: "prompt",
-      includeAssets: ["icon.svg", "apple-touch-icon.png"],
+      includeAssets: ["apple-touch-icon.png"],
       manifest: {
         id: "/",
         name: "Bitácora",
@@ -22,13 +22,13 @@ export default defineConfig({
         orientation: "portrait",
         categories: ["productivity"],
         theme_color: "#1d4ed8",
-        background_color: "#ffffff",
+        // Pantalla de arranque: el azul oscuro del icono
+        background_color: "#13243c",
         icons: [
           { src: "icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
           { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-          // Icono aparte para "maskable": fondo a sangre y avión dentro del 80 % central.
+          // Icono aparte para "maskable": fondo a sangre y dibujo dentro de la zona segura.
           { src: "icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
-          { src: "icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
         ],
       },
       workbox: {

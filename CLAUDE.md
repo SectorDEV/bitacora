@@ -23,7 +23,7 @@ Trampas:
 - Los tests E2E van de uno en uno (`workers: 1`): el de actualización modifica `dist/sw.js` para simular una versión nueva.
 - El aviso "ya funciona sin conexión" se quita solo a los 6 s para no tapar el formulario; el de versión nueva espera al usuario.
 - El service worker usa `registerType: "prompt"`: la app avisa y el usuario decide cuándo actualizar (`AvisoPwa.tsx`).
-- Los iconos salen de `public/icon.svg` y `public/icon-maskable.svg`; los PNG se generaron con `qlmanage -t -s 512` y `sips -z` (macOS). Si cambias el SVG, regenera los PNG.
+- Los iconos de la PWA se generan de `assets/icono-origen.webp` con `node scripts/generar-iconos.mjs` (usa el Chrome instalado): esquinas transparentes en los normales, cuadrado opaco para iOS y zona segura en el maskable. Si cambias la imagen, vuelve a ejecutarlo.
 - No hay linter ni formateador.
 
 ## Decisiones que no se ven en el código

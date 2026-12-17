@@ -1,4 +1,9 @@
 // Cálculos por registro (SPEC 4). Todo en enteros: minutos y décimas.
+//
+// Estas funciones NO validan el orden de las horas: con fin < inicio o
+// aterrizaje < despegue devuelven valores negativos. Decidido: eso lo detectan
+// las reglas E3/E4/E5 de validacion.ts (iteración 3), que deben ejecutarse
+// antes de mostrar o guardar resultados.
 import { aDecimas } from "./cuentahoras";
 import { horaAMinutos } from "./tiempo";
 import type { Registro } from "./tipos";

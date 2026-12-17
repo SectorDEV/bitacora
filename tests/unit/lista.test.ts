@@ -1,0 +1,58 @@
+import { describe, expect, it } from "vitest";
+import { filaLista, ordenarRecientes } from "../../src/domain/lista";
+import { textoFecha } from "../../src/domain/formato";
+import type { Mantenimiento, Vuelo } from "../../src/domain/tipos";
+
+const comun = {
+  avion: "Cessna 172",
+  matricula: "EC-ABC",
+  creadoEn: "2026-03-14T12:00:00Z",
+  actualizadoEn: "2026-03-14T12:00:00Z",
+};
+// Ejemplo 1 y 2 del SPEC
+const ej1: Vuelo = {
+  ...comun, id: "1", tipo: "vuelo", fecha: "2026-03-14",
+  horaInicio: "10:00", horaDespegue: "10:12", horaAterrizaje: "11:27", horaFin: "11:35",
+  cuentahorasInicio: 1234.5, cuentahorasFin: 1235.9, repostadoL: 40, consumidoL: 28,
+};
+const ej2: Mantenimiento = {
+  ...comun, id: "2", tipo: "mantenimiento", fecha: "2026-03-20",
+  horaInicio: "09:00", horaFin: "09:25", cuentahorasInicio: 1235.9, cuentahorasFin: 1236.3, consumidoL: 6,
+};
+
+describe("ordenarRecientes", () => {
+  it("de más reciente a más antiguo, sin modificar la entrada", () => {
+    const entrada = [ej1, ej2];
+    expect(ordenarRecientes(entrada).map((r) => r.id)).toEqual(["2", "1"]);
+    expect(entrada.map((r) => r.id)).toEqual(["1", "2"]);
+  });
+  it("el mismo día se ordena por hora de inicio, la más tarde primero", () => {
+    const manana: Vuelo = { ...ej1, id: "m", horaInicio: "08:00" };
+    const tarde: Vuelo = { ...ej1, id: "t", horaInicio: "15:30" };
+    expect(ordenarRecientes([manana, tarde, ej1]).map((r) => r.id)).toEqual(["t", "1", "m"]);
+  });
+  it("lista vacía", () => {
+    expect(ordenarRecientes([])).toEqual([]);
+  });
+});
+
+describe("filaLista", () => {
+  it("ejemplo 1: fecha, vuelo, bloque y litros consumidos", () => {
+    expect(filaLista(ej1)).toEqual({
+      id: "1", tipo: "vuelo", fecha: "14/03/2026", matricula: "EC-ABC",
+      vuelo: "1:15", bloque: "1:35", consumido: "28,0 L",
+    });
+  });
+  it("ejemplo 2: el mantenimiento no tiene tiempo de vuelo (—)", () => {
+    expect(filaLista(ej2)).toMatchObject({ tipo: "mantenimiento", vuelo: "—", bloque: "0:25", consumido: "6,0 L" });
+  });
+  it("litros con decimales", () => {
+    expect(filaLista({ ...ej1, consumidoL: 28.3 }).consumido).toBe("28,3 L");
+  });
+});
+
+describe("textoFecha", () => {
+  it("AAAA-MM-DD -> dd/mm/aaaa", () => {
+    expect(textoFecha("2026-03-04")).toBe("04/03/2026");
+  });
+});

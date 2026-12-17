@@ -25,3 +25,9 @@ export function textoConsumo(lh: number | null): string {
 export function textoLitros(decimas: number): string {
   return formatearCuentahoras(decimas);
 }
+
+/** "2026-03-14" -> "14/03/2026" (formato de la interfaz). */
+export function textoFecha(iso: string): string {
+  const [anio, mes, dia] = iso.split("-");
+  return `${dia}/${mes}/${anio}`;
+}

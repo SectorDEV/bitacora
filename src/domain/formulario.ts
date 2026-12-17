@@ -170,8 +170,29 @@ export function calculoVivo(f: FormularioVuelo): CalculoVivo {
   };
 }
 
-/** Construye el registro a guardar. Solo debe llamarse sin errores de validación. */
-export function construirVuelo(f: FormularioVuelo, id: string, ahora: string): Vuelo {
+/** Rellena el formulario con un vuelo guardado, para editarlo. */
+export function formularioDesdeVuelo(v: Vuelo): FormularioVuelo {
+  const litros = (valor: number) => formatearCuentahoras(aDecimas(valor));
+  return {
+    fecha: v.fecha,
+    avion: v.avion,
+    matricula: v.matricula,
+    horaInicio: v.horaInicio,
+    cuentahorasInicio: cuentahorasATexto(v.cuentahorasInicio),
+    horaDespegue: v.horaDespegue,
+    horaAterrizaje: v.horaAterrizaje,
+    horaFin: v.horaFin,
+    cuentahorasFin: cuentahorasATexto(v.cuentahorasFin),
+    repostadoL: v.repostadoL === undefined ? "" : litros(v.repostadoL),
+    consumidoL: litros(v.consumidoL),
+  };
+}
+
+/**
+ * Construye el registro a guardar. Solo debe llamarse sin errores de validación.
+ * Al editar se pasa `creadoEn` original: no cambia nunca; `actualizadoEn` sí.
+ */
+export function construirVuelo(f: FormularioVuelo, id: string, ahora: string, creadoEn: string = ahora): Vuelo {
   const hora = (texto: string): string => {
     const m = horaAMinutos(texto);
     if (m === null) throw new Error(`Hora no válida: "${texto}"`);
@@ -195,7 +216,7 @@ export function construirVuelo(f: FormularioVuelo, id: string, ahora: string): V
     horaFin: hora(f.horaFin),
     cuentahorasFin: numero(f.cuentahorasFin),
     consumidoL: numero(f.consumidoL),
-    creadoEn: ahora,
+    creadoEn,
     actualizadoEn: ahora,
   };
   if (f.repostadoL.trim()) vuelo.repostadoL = numero(f.repostadoL);

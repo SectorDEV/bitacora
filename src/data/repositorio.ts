@@ -35,3 +35,17 @@ export async function ultimoVuelo(db: BitacoraDB, matricula: string): Promise<Vu
   vuelos.sort((a, b) => (a.fecha + a.horaInicio).localeCompare(b.fecha + b.horaInicio));
   return vuelos.at(-1);
 }
+
+/** Todos los registros (la lista los ordena con el dominio). */
+export function listarRegistros(db: BitacoraDB): Promise<Registro[]> {
+  return db.registros.toArray();
+}
+
+export function obtenerRegistro(db: BitacoraDB, id: string): Promise<Registro | undefined> {
+  return db.registros.get(id);
+}
+
+/** Borra un registro. No toca el catálogo de aviones (CA-17). */
+export function borrarRegistro(db: BitacoraDB, id: string): Promise<void> {
+  return db.registros.delete(id);
+}

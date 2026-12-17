@@ -37,14 +37,15 @@ Bitacora/
 │  │  ├─ formato.ts        textos mostrados: "1,4 h (1:24)", "17,7 L/h", "—"
 │  │  ├─ totales.ts        agrupar por mes/año/total, aplicar filtro
 │  │  ├─ validacion.ts     errores E1–E9 y aviso A1
-│  │  ├─ formulario.ts     validación en vivo y cálculo del formulario "Nuevo vuelo"
+│  │  ├─ formulario.ts     validación en vivo, cálculo y edición del formulario de vuelo
+│  │  ├─ lista.ts          orden (más reciente primero) y datos de cada fila
 │  │  ├─ graficos.ts       series de datos de los 4 gráficos
 │  │  ├─ csv.ts            exportar y parsear (SPEC 7.1 y 7.4)
 │  │  └─ copia.ts          JSON: crear, validar y fusionar
 │  ├─ data/                IndexedDB con Dexie
 │  │  ├─ db.ts (esquema y migraciones por versión)  repositorio.ts
 │  ├─ ui/
-│  │  ├─ pantallas/        NuevoVuelo (hecha), Vuelos, Totales, Graficos, Ajustes
+│  │  ├─ pantallas/        Vuelos (hecha), EditorVuelo (hecha), Totales, Graficos, Ajustes
 │  │  ├─ componentes/      FiltroAvion, Tarjeta, Grafico SVG...
 │  │  └─ estado.ts         filtro global y año elegido
 │  ├─ main.tsx  app.tsx
@@ -109,6 +110,7 @@ Estado: `[ ]` pendiente, `[x]` terminada.
 | 1 | [x] | Dominio: tiempo, cuentahoras y cálculos por registro | CA-01, CA-02 y CA-12 pasan como unitarios |
 | 2 | [x] | Dominio: totales y filtro | CA-03, CA-13, CA-14 y la lógica de CA-24 |
 | 2b | [x] | Base con Dexie (esquema 1) y pantalla "Nuevo vuelo" con validación y cálculo en vivo (adelantada a petición del usuario; incluye A1 y E1–E8 del formulario) | Guardar un vuelo persiste y se propone el cuentahoras de inicio |
+| 2c | [x] | Lista de vuelos, editar al tocar una fila, borrado con confirmación, botón "+" y estado vacío (adelantada a petición del usuario; la fila muestra fecha, vuelo, bloque y litros consumidos) | Crear, editar y borrar desde la lista |
 | 3 | [ ] | Dominio: validaciones y avisos | CA-04 a CA-09, CA-07 y los límites de CA-23 |
 | 4 | [ ] | Almacenamiento: IndexedDB, esquema 1, catálogo y migraciones | CA-11 y CA-17 a nivel de datos, y test de migración |
 | 5 | [ ] | Lista y formulario con cálculo en vivo | El test E2E del alta de un vuelo pasa |

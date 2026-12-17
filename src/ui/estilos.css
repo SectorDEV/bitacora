@@ -19,3 +19,19 @@ input, select { width: 100%; padding: 10px; font: inherit; border: 1px solid var
 .calculo dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 .ok { color: var(--verde); font-weight: 600; margin: 0; }
 .guardar { padding: 14px; font: inherit; font-weight: 700; color: #fff; background: var(--azul); border: 0; border-radius: 8px; }
+.volver { align-self: flex-start; padding: 6px 0; font: inherit; color: var(--azul); background: none; border: 0; }
+.borrar { padding: 12px; font: inherit; color: var(--rojo); background: #fff; border: 1px solid var(--rojo); border-radius: 8px; }
+.confirmacion { background: #fee2e2; border: 1px solid var(--rojo); border-radius: 8px; padding: 12px; }
+.confirmacion p { margin: 0 0 8px; font-weight: 600; }
+.botones { display: flex; gap: 8px; }
+.botones button { flex: 1; padding: 12px; font: inherit; border: 1px solid var(--borde); border-radius: 8px; background: #fff; }
+.botones .peligro { color: #fff; background: var(--rojo); border-color: var(--rojo); }
+.vacio { text-align: center; padding: 32px 8px; color: #475569; }
+.lista { list-style: none; margin: 0; padding: 0 0 88px; display: flex; flex-direction: column; gap: 8px; }
+.fila { width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 12px; font: inherit; text-align: left; color: inherit; background: #fff; border: 1px solid var(--borde); border-radius: 8px; }
+.fila:disabled { opacity: .7; }
+.fila-cabecera { display: flex; justify-content: space-between; gap: 8px; }
+.matricula { color: #475569; }
+.fila-datos { display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
+.fila-datos small { display: block; color: #64748b; font-size: .7rem; text-transform: uppercase; }
+.flotante { position: fixed; right: 16px; bottom: 16px; width: 56px; height: 56px; font-size: 2rem; line-height: 1; color: #fff; background: var(--azul); border: 0; border-radius: 50%; box-shadow: 0 4px 12px rgba(0,0,0,.3); }

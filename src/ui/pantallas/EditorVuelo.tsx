@@ -1,30 +1,41 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
 import type { BitacoraDB, Avion } from "../../data/db";
-import { guardarRegistro, listarAviones, ultimoAvion, ultimoVuelo } from "../../data/repositorio";
+import { borrarRegistro, guardarRegistro, listarAviones, ultimoAvion, ultimoVuelo } from "../../data/repositorio";
 import {
   calculoVivo,
   construirVuelo,
   cuentahorasATexto,
+  formularioDesdeVuelo,
   formularioVacio,
   validarFormulario,
   type CampoFormulario,
   type FormularioVuelo,
 } from "../../domain/formulario";
+import type { Vuelo } from "../../domain/tipos";
 import { Campo } from "../componentes/Campo";
 import { hoyLocal } from "../fecha";
 
 const NUEVO = "__nuevo__";
 const CAMPOS_HORA: CampoFormulario[] = ["horaInicio", "horaDespegue", "horaAterrizaje", "horaFin"];
 
-export function NuevoVuelo({ db }: { db: BitacoraDB }) {
+interface Props {
+  db: BitacoraDB;
+  /** Vuelo a editar; sin él, es un vuelo nuevo. */
+  vuelo?: Vuelo;
+  /** Se llama al guardar, borrar o volver: la app vuelve a la lista. */
+  alTerminar: () => void;
+}
+
+export function EditorVuelo({ db, vuelo: original, alTerminar }: Props) {
+  const editando = original !== undefined;
   const hoy = hoyLocal();
-  const [form, setForm] = useState<FormularioVuelo>(() => formularioVacio(hoy));
+  const [form, setForm] = useState<FormularioVuelo>(() => (original ? formularioDesdeVuelo(original) : formularioVacio(hoy)));
   const [aviones, setAviones] = useState<Avion[]>([]);
-  const [avionNuevo, setAvionNuevo] = useState(false);
+  const [avionNuevo, setAvionNuevo] = useState(editando);
   const [tocados, setTocados] = useState<Set<CampoFormulario>>(new Set());
   const [intentado, setIntentado] = useState(false);
-  const [inicioManual, setInicioManual] = useState(false);
-  const [guardado, setGuardado] = useState("");
+  const [inicioManual, setInicioManual] = useState(editando);
+  const [confirmandoBorrado, setConfirmandoBorrado] = useState(false);
   const [fallo, setFallo] = useState("");
 
   const { errores, avisos } = useMemo(() => validarFormulario(form, hoy), [form, hoy]);
@@ -38,6 +49,10 @@ export function NuevoVuelo({ db }: { db: BitacoraDB }) {
 
   useEffect(() => {
     (async () => {
+      if (editando) {
+        setAviones(await listarAviones(db));
+        return;
+      }
       const lista = await listarAviones(db);
       setAviones(lista);
       const ultimo = await ultimoAvion(db);
@@ -53,7 +68,6 @@ export function NuevoVuelo({ db }: { db: BitacoraDB }) {
   function cambiar(campo: keyof FormularioVuelo, valor: string) {
     setForm((f) => ({ ...f, [campo]: valor }));
     setTocados((t) => new Set(t).add(campo));
-    setGuardado("");
     if (campo === "cuentahorasInicio") setInicioManual(true);
   }
 
@@ -82,23 +96,21 @@ export function NuevoVuelo({ db }: { db: BitacoraDB }) {
     if (Object.keys(errores).length > 0) return;
     try {
       const ahora = new Date().toISOString();
-      const vuelo = construirVuelo(form, crypto.randomUUID(), ahora);
+      const vuelo = construirVuelo(form, original?.id ?? crypto.randomUUID(), ahora, original?.creadoEn);
       await guardarRegistro(db, vuelo);
-      setAviones(await listarAviones(db));
-      setAvionNuevo(false);
-      // Formulario listo para el siguiente vuelo, con el mismo avión y su cuentahoras.
-      setForm({
-        ...formularioVacio(hoy),
-        avion: vuelo.avion,
-        matricula: vuelo.matricula,
-        cuentahorasInicio: cuentahorasATexto(vuelo.cuentahorasFin),
-      });
-      setTocados(new Set());
-      setIntentado(false);
-      setInicioManual(false);
-      setGuardado(`Vuelo guardado (${vuelo.matricula}, ${vuelo.fecha}).`);
+      alTerminar();
     } catch {
       setFallo("No se ha podido guardar. Inténtalo de nuevo.");
+    }
+  }
+
+  async function borrar() {
+    if (!original) return;
+    try {
+      await borrarRegistro(db, original.id);
+      alTerminar();
+    } catch {
+      setFallo("No se ha podido borrar. Inténtalo de nuevo.");
     }
   }
 
@@ -109,7 +121,10 @@ export function NuevoVuelo({ db }: { db: BitacoraDB }) {
 
   return (
     <main>
-      <h1>Nuevo vuelo</h1>
+      <button type="button" class="volver" onClick={alTerminar}>
+        ← Volver
+      </button>
+      <h1>{editando ? "Editar vuelo" : "Nuevo vuelo"}</h1>
       <form class="formulario" onSubmit={guardar} noValidate>
         <Campo etiqueta="Fecha" error={ver("fecha")}>
           <input type="date" value={form.fecha} max={hoy} onInput={(e) => cambiar("fecha", e.currentTarget.value)} />
@@ -192,8 +207,27 @@ export function NuevoVuelo({ db }: { db: BitacoraDB }) {
         </section>
 
         {fallo && <p class="error" role="alert">{fallo}</p>}
-        {guardado && <p class="ok" role="status">{guardado}</p>}
-        <button type="submit" class="guardar">Guardar vuelo</button>
+        <button type="submit" class="guardar">
+          {editando ? "Guardar cambios" : "Guardar vuelo"}
+        </button>
+        {editando && !confirmandoBorrado && (
+          <button type="button" class="borrar" onClick={() => setConfirmandoBorrado(true)}>
+            Borrar vuelo
+          </button>
+        )}
+        {editando && confirmandoBorrado && (
+          <section class="confirmacion" role="alertdialog" aria-label="Confirmar borrado">
+            <p>¿Borrar este vuelo? No se puede deshacer.</p>
+            <div class="botones">
+              <button type="button" onClick={() => setConfirmandoBorrado(false)}>
+                Cancelar
+              </button>
+              <button type="button" class="peligro" onClick={borrar}>
+                Sí, borrar
+              </button>
+            </div>
+          </section>
+        )}
       </form>
     </main>
   );

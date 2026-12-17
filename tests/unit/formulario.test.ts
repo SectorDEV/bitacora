@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   calculoVivo,
   construirVuelo,
+  formularioDesdeVuelo,
   fechaValida,
   formularioVacio,
   validarFormulario,
@@ -166,5 +167,36 @@ describe("construirVuelo", () => {
   });
   it("lanza error si se llama con datos inválidos", () => {
     expect(() => construirVuelo(con({ horaFin: "" }), "x", "t")).toThrow();
+  });
+});
+
+describe("editar un vuelo guardado", () => {
+  const guardado = construirVuelo(ej1, "id-1", "2026-03-14T12:00:00Z");
+  it("ida y vuelta: formulario -> vuelo -> formulario", () => {
+    const f = formularioDesdeVuelo(guardado);
+    expect(f).toMatchObject({
+      matricula: "EC-ABC",
+      cuentahorasInicio: "1234,5",
+      cuentahorasFin: "1235,9",
+      repostadoL: "40,0",
+      consumidoL: "28,0",
+    });
+    expect(validarFormulario(f, HOY).errores).toEqual({});
+    expect(construirVuelo(f, "id-1", "2026-03-14T12:00:00Z")).toEqual(guardado);
+  });
+  it("sin repostado el campo queda vacío", () => {
+    const sin = { ...guardado };
+    delete sin.repostadoL;
+    expect(formularioDesdeVuelo(sin).repostadoL).toBe("");
+  });
+  it("al guardar los cambios, creadoEn no cambia y actualizadoEn sí", () => {
+    const f = { ...formularioDesdeVuelo(guardado), consumidoL: "30,0" };
+    const nuevo = construirVuelo(f, guardado.id, "2026-04-01T09:00:00Z", guardado.creadoEn);
+    expect(nuevo).toMatchObject({
+      id: "id-1",
+      creadoEn: "2026-03-14T12:00:00Z",
+      actualizadoEn: "2026-04-01T09:00:00Z",
+      consumidoL: 30,
+    });
   });
 });

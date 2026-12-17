@@ -1,7 +1,15 @@
 import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { BitacoraDB } from "../../src/data/db";
-import { guardarRegistro, listarAviones, ultimoAvion, ultimoVuelo } from "../../src/data/repositorio";
+import {
+  borrarRegistro,
+  guardarRegistro,
+  listarAviones,
+  listarRegistros,
+  obtenerRegistro,
+  ultimoAvion,
+  ultimoVuelo,
+} from "../../src/data/repositorio";
 import type { Mantenimiento, Vuelo } from "../../src/domain/tipos";
 
 const base = {
@@ -89,5 +97,27 @@ describe("ultimoVuelo (propuesta de cuentahoras de inicio)", () => {
     };
     await guardarRegistro(db, m);
     expect((await ultimoVuelo(db, "EC-ABC"))?.id).toBe("v");
+  });
+});
+
+describe("listar, editar y borrar", () => {
+  it("listarRegistros devuelve todo y obtenerRegistro uno por id", async () => {
+    await guardarRegistro(db, vuelo("1", "2026-03-14", "10:00", 10));
+    await guardarRegistro(db, vuelo("2", "2026-03-15", "10:00", 11));
+    expect((await listarRegistros(db)).map((r) => r.id).sort()).toEqual(["1", "2"]);
+    expect((await obtenerRegistro(db, "2"))?.fecha).toBe("2026-03-15");
+    expect(await obtenerRegistro(db, "no-existe")).toBeUndefined();
+  });
+  it("editar (guardar con el mismo id) no duplica el registro", async () => {
+    await guardarRegistro(db, vuelo("1", "2026-03-14", "10:00", 10));
+    await guardarRegistro(db, vuelo("1", "2026-03-14", "10:00", 10, { consumidoL: 99 }));
+    expect(await db.registros.count()).toBe(1);
+    expect((await obtenerRegistro(db, "1"))?.consumidoL).toBe(99);
+  });
+  it("borrar quita el registro pero no el avión del catálogo (CA-17)", async () => {
+    await guardarRegistro(db, vuelo("1", "2026-03-14", "10:00", 10));
+    await borrarRegistro(db, "1");
+    expect(await listarRegistros(db)).toEqual([]);
+    expect(await listarAviones(db)).toHaveLength(1);
   });
 });

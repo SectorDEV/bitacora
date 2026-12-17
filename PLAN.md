@@ -46,7 +46,7 @@ Bitacora/
 │  ├─ data/                IndexedDB con Dexie
 │  │  ├─ db.ts (esquema y migraciones por versión)  repositorio.ts
 │  ├─ ui/
-│  │  ├─ pantallas/        Vuelos (hecha), EditorVuelo (hecha), Totales (hecha), Graficos, Ajustes
+│  │  ├─ pantallas/        Vuelos (hecha), EditorRegistro (vuelo y mantenimiento, hecha), Totales (hecha), Graficos, Ajustes
 │  │  ├─ componentes/      FiltroAvion, Tarjeta, Grafico SVG...
 │  │  └─ estado.ts         filtro global y año elegido
 │  ├─ main.tsx  app.tsx
@@ -114,6 +114,7 @@ Estado: `[ ]` pendiente, `[x]` terminada.
 | 2c | [x] | Lista de vuelos, editar al tocar una fila, borrado con confirmación, botón "+" y estado vacío (adelantada a petición del usuario; la fila muestra fecha, vuelo, bloque y litros consumidos) | Crear, editar y borrar desde la lista |
 | 2d | [x] | Pantalla Totales (Mes con flechas, Año y Total) con navegación inferior (adelantada a petición del usuario; CA-03 en pantalla) | Los totales de marzo de 2026 coinciden con el ejemplo 3 |
 | 2e | [x] | Filtro global por avión en Vuelos y Totales (adelantado a petición del usuario; CA-24 en pantalla salvo los gráficos) | Con `EC-ABC` los totales de marzo coinciden con el ejemplo 3 |
+| 2f | [x] | Mantenimientos: selector Vuelo/Mantenimiento en el editor, observaciones y edición desde la lista (adelantada a petición del usuario; CA-02 y CA-09) | Crear, editar y borrar un mantenimiento; el ejemplo 2 da `0:25`, `—`, `0,4 h (0:24)` y `14,4 L/h` |
 | 3 | [ ] | Dominio: validaciones y avisos | CA-04 a CA-09, CA-07 y los límites de CA-23 |
 | 4 | [ ] | Almacenamiento: IndexedDB, esquema 1, catálogo y migraciones | CA-11 y CA-17 a nivel de datos, y test de migración |
 | 5 | [ ] | Lista y formulario con cálculo en vivo | El test E2E del alta de un vuelo pasa |

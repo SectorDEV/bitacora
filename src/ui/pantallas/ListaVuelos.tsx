@@ -48,8 +48,6 @@ export function ListaVuelos({ db, alNuevo, alEditar, filtro, alCambiarFiltro }: 
               <button
                 type="button"
                 class="fila"
-                // Los mantenimientos aún no se pueden editar (llegan más adelante).
-                disabled={f.tipo !== "vuelo"}
                 onClick={() => alEditar(f.id)}
               >
                 <span class="fila-cabecera">

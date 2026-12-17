@@ -1,15 +1,16 @@
-// Lógica pura del formulario "Nuevo vuelo": recibe lo que el usuario ha escrito
+// Lógica pura del formulario de vuelo y de mantenimiento: recibe lo que el usuario ha escrito
 // (todo texto), valida en vivo y calcula los tiempos. La interfaz solo pinta.
 // La fecha de hoy entra como parámetro (E7): el dominio no usa `Date`.
 import { aDecimas, formatearCuentahoras, parsearCuentahoras } from "./cuentahoras";
 import { consumoDesde } from "./calculos";
 import { textoConsumo, textoCuentahoras, textoDuracion } from "./formato";
 import { horaAMinutos, minutosAHora } from "./tiempo";
-import type { Vuelo } from "./tipos";
+import type { Mantenimiento, Registro, Vuelo } from "./tipos";
 import { avisoA1, validar } from "./validacion";
 
 /** Lo escrito en cada campo, tal cual (texto). */
-export interface FormularioVuelo {
+export interface FormularioRegistro {
+  tipo: "vuelo" | "mantenimiento";
   fecha: string; // AAAA-MM-DD
   avion: string;
   matricula: string;
@@ -21,10 +22,11 @@ export interface FormularioVuelo {
   cuentahorasFin: string;
   repostadoL: string;
   consumidoL: string;
+  observaciones: string;
 }
 
-/** "horas" agrupa el error E3 (orden de las cuatro horas). */
-export type CampoFormulario = keyof FormularioVuelo | "horas";
+/** "horas" agrupa el error E3/E4 (orden de las horas). */
+export type CampoFormulario = keyof FormularioRegistro | "horas";
 export type ErroresFormulario = Partial<Record<CampoFormulario, string>>;
 
 export interface ResultadoValidacion {
@@ -32,8 +34,11 @@ export interface ResultadoValidacion {
   avisos: string[];
 }
 
-export function formularioVacio(hoy: string): FormularioVuelo {
+export const MAX_OBSERVACIONES = 500;
+
+export function formularioVacio(hoy: string, tipo: FormularioRegistro["tipo"] = "vuelo"): FormularioRegistro {
   return {
+    tipo,
     fecha: hoy,
     avion: "",
     matricula: "",
@@ -45,6 +50,7 @@ export function formularioVacio(hoy: string): FormularioVuelo {
     cuentahorasFin: "",
     repostadoL: "",
     consumidoL: "",
+    observaciones: "",
   };
 }
 
@@ -68,7 +74,7 @@ export function fechaValida(texto: string): boolean {
 
 const MSG_NUMERO = "Número sin negativos y con un decimal como máximo (ej. 1234,5).";
 
-export function validarFormulario(f: FormularioVuelo, hoy: string): ResultadoValidacion {
+export function validarFormulario(f: FormularioRegistro, hoy: string): ResultadoValidacion {
   const errores: ErroresFormulario = {};
   const avisos: string[] = [];
 
@@ -80,8 +86,13 @@ export function validarFormulario(f: FormularioVuelo, hoy: string): ResultadoVal
   if (!f.avion.trim()) errores.avion = "Falta el avión.";
   if (!f.matricula.trim()) errores.matricula = "Falta la matrícula.";
 
-  const horas = {} as Record<"horaInicio" | "horaDespegue" | "horaAterrizaje" | "horaFin", number | null>;
-  for (const campo of ["horaInicio", "horaDespegue", "horaAterrizaje", "horaFin"] as const) {
+  const esVuelo = f.tipo === "vuelo";
+  type CampoHora = "horaInicio" | "horaDespegue" | "horaAterrizaje" | "horaFin";
+  const camposHora: CampoHora[] = esVuelo
+    ? ["horaInicio", "horaDespegue", "horaAterrizaje", "horaFin"]
+    : ["horaInicio", "horaFin"]; // un mantenimiento no tiene despegue ni aterrizaje
+  const horas: Partial<Record<CampoHora, number | null>> = {};
+  for (const campo of camposHora) {
     const texto = f[campo].trim();
     horas[campo] = horaAMinutos(texto);
     if (!texto) errores[campo] = "Falta la hora.";
@@ -101,20 +112,34 @@ export function validarFormulario(f: FormularioVuelo, hoy: string): ResultadoVal
     errores.cuentahorasFin = "El cuentahoras final no puede ser menor que el inicial.";
   }
 
-  if (f.repostadoL.trim() && parsearCuentahoras(f.repostadoL) === null) errores.repostadoL = MSG_NUMERO;
+  if (esVuelo && f.repostadoL.trim() && parsearCuentahoras(f.repostadoL) === null) errores.repostadoL = MSG_NUMERO;
   if (!f.consumidoL.trim()) errores.consumidoL = "Falta el consumo.";
   else if (parsearCuentahoras(f.consumidoL) === null) errores.consumidoL = MSG_NUMERO;
 
-  // E3: orden de las cuatro horas (solo si todas son válidas).
+  // E9: observaciones demasiado largas.
+  if (f.observaciones.trim().length > MAX_OBSERVACIONES) {
+    errores.observaciones = `Máximo ${MAX_OBSERVACIONES} caracteres.`;
+  }
+
+  // E3 (vuelo) o E4 (mantenimiento): orden de las horas, solo si todas son válidas.
   const { horaInicio, horaDespegue, horaAterrizaje, horaFin } = horas;
-  if (horaInicio !== null && horaDespegue !== null && horaAterrizaje !== null && horaFin !== null) {
-    const orden = validar({
-      ...vueloBase,
-      horaInicio: minutosAHora(horaInicio),
-      horaDespegue: minutosAHora(horaDespegue),
-      horaAterrizaje: minutosAHora(horaAterrizaje),
-      horaFin: minutosAHora(horaFin),
-    }).find((e) => e.codigo === "E3");
+  if (horaInicio != null && horaFin != null) {
+    const horaTexto = (m: number) => minutosAHora(m);
+    let orden;
+    if (esVuelo) {
+      if (horaDespegue == null || horaAterrizaje == null) return { errores, avisos };
+      orden = validar({
+        ...vueloBase,
+        horaInicio: horaTexto(horaInicio),
+        horaDespegue: horaTexto(horaDespegue),
+        horaAterrizaje: horaTexto(horaAterrizaje),
+        horaFin: horaTexto(horaFin),
+      }).find((e) => e.codigo === "E3");
+    } else {
+      orden = validar({ ...mantenimientoBase, horaInicio: horaTexto(horaInicio), horaFin: horaTexto(horaFin) }).find(
+        (e) => e.codigo === "E4",
+      );
+    }
     if (orden) errores.horas = orden.mensaje;
     else if (ini !== null && fin !== null && !errores.cuentahorasFin) {
       const aviso = avisoA1(horaFin - horaInicio, fin - ini);
@@ -142,6 +167,21 @@ const vueloBase: Vuelo = {
   actualizadoEn: "",
 };
 
+const mantenimientoBase: Mantenimiento = {
+  id: "",
+  tipo: "mantenimiento",
+  fecha: "",
+  avion: "",
+  matricula: "",
+  horaInicio: "00:00",
+  horaFin: "00:01",
+  cuentahorasInicio: 0,
+  cuentahorasFin: 0,
+  consumidoL: 0,
+  creadoEn: "",
+  actualizadoEn: "",
+};
+
 export interface CalculoVivo {
   bloque: string;
   vuelo: string;
@@ -150,14 +190,14 @@ export interface CalculoVivo {
 }
 
 /** Los cuatro textos que se muestran bajo el formulario; "—" si aún no se pueden calcular. */
-export function calculoVivo(f: FormularioVuelo): CalculoVivo {
+export function calculoVivo(f: FormularioRegistro): CalculoVivo {
   const diferencia = (a: string, b: string): number | null => {
     const x = horaAMinutos(a);
     const y = horaAMinutos(b);
     return x === null || y === null || y < x ? null : y - x;
   };
   const bloque = diferencia(f.horaInicio, f.horaFin);
-  const vuelo = diferencia(f.horaDespegue, f.horaAterrizaje);
+  const vuelo = f.tipo === "vuelo" ? diferencia(f.horaDespegue, f.horaAterrizaje) : null; // un mantenimiento no tiene tiempo de vuelo
   const ini = parsearCuentahoras(f.cuentahorasInicio);
   const fin = parsearCuentahoras(f.cuentahorasFin);
   const dec = ini !== null && fin !== null && fin >= ini ? fin - ini : null;
@@ -170,21 +210,29 @@ export function calculoVivo(f: FormularioVuelo): CalculoVivo {
   };
 }
 
-/** Rellena el formulario con un vuelo guardado, para editarlo. */
-export function formularioDesdeVuelo(v: Vuelo): FormularioVuelo {
+/** Rellena el formulario con un registro guardado, para editarlo. */
+export function formularioDesdeRegistro(r: Registro): FormularioRegistro {
   const litros = (valor: number) => formatearCuentahoras(aDecimas(valor));
+  const comun = {
+    fecha: r.fecha,
+    avion: r.avion,
+    matricula: r.matricula,
+    horaInicio: r.horaInicio,
+    cuentahorasInicio: cuentahorasATexto(r.cuentahorasInicio),
+    horaFin: r.horaFin,
+    cuentahorasFin: cuentahorasATexto(r.cuentahorasFin),
+    consumidoL: litros(r.consumidoL),
+    observaciones: r.observaciones ?? "",
+  };
+  if (r.tipo === "mantenimiento") {
+    return { ...comun, tipo: "mantenimiento", horaDespegue: "", horaAterrizaje: "", repostadoL: "" };
+  }
   return {
-    fecha: v.fecha,
-    avion: v.avion,
-    matricula: v.matricula,
-    horaInicio: v.horaInicio,
-    cuentahorasInicio: cuentahorasATexto(v.cuentahorasInicio),
-    horaDespegue: v.horaDespegue,
-    horaAterrizaje: v.horaAterrizaje,
-    horaFin: v.horaFin,
-    cuentahorasFin: cuentahorasATexto(v.cuentahorasFin),
-    repostadoL: v.repostadoL === undefined ? "" : litros(v.repostadoL),
-    consumidoL: litros(v.consumidoL),
+    ...comun,
+    tipo: "vuelo",
+    horaDespegue: r.horaDespegue,
+    horaAterrizaje: r.horaAterrizaje,
+    repostadoL: r.repostadoL === undefined ? "" : litros(r.repostadoL),
   };
 }
 
@@ -192,7 +240,7 @@ export function formularioDesdeVuelo(v: Vuelo): FormularioVuelo {
  * Construye el registro a guardar. Solo debe llamarse sin errores de validación.
  * Al editar se pasa `creadoEn` original: no cambia nunca; `actualizadoEn` sí.
  */
-export function construirVuelo(f: FormularioVuelo, id: string, ahora: string, creadoEn: string = ahora): Vuelo {
+export function construirRegistro(f: FormularioRegistro, id: string, ahora: string, creadoEn: string = ahora): Registro {
   const hora = (texto: string): string => {
     const m = horaAMinutos(texto);
     if (m === null) throw new Error(`Hora no válida: "${texto}"`);
@@ -203,23 +251,32 @@ export function construirVuelo(f: FormularioVuelo, id: string, ahora: string, cr
     if (dec === null) throw new Error(`Número no válido: "${texto}"`);
     return dec / 10;
   };
-  const vuelo: Vuelo = {
+  const comun = {
     id,
-    tipo: "vuelo",
     fecha: f.fecha.trim(),
     avion: f.avion.trim(),
     matricula: f.matricula.trim().toUpperCase(),
     horaInicio: hora(f.horaInicio),
     cuentahorasInicio: numero(f.cuentahorasInicio),
-    horaDespegue: hora(f.horaDespegue),
-    horaAterrizaje: hora(f.horaAterrizaje),
     horaFin: hora(f.horaFin),
     cuentahorasFin: numero(f.cuentahorasFin),
     consumidoL: numero(f.consumidoL),
     creadoEn,
     actualizadoEn: ahora,
   };
+  const observaciones = f.observaciones.trim();
+  if (f.tipo === "mantenimiento") {
+    const mant: Mantenimiento = { ...comun, tipo: "mantenimiento" };
+    if (observaciones) mant.observaciones = observaciones;
+    return mant;
+  }
+  const vuelo: Vuelo = {
+    ...comun,
+    tipo: "vuelo",
+    horaDespegue: hora(f.horaDespegue),
+    horaAterrizaje: hora(f.horaAterrizaje),
+  };
   if (f.repostadoL.trim()) vuelo.repostadoL = numero(f.repostadoL);
+  if (observaciones) vuelo.observaciones = observaciones;
   return vuelo;
 }
-

@@ -1,18 +1,21 @@
 import { describe, expect, it } from "vitest";
 import {
   calculoVivo,
-  construirVuelo,
-  formularioDesdeVuelo,
+  construirRegistro,
+  formularioDesdeRegistro,
   fechaValida,
   formularioVacio,
   validarFormulario,
-  type FormularioVuelo,
+  type FormularioRegistro,
 } from "../../src/domain/formulario";
 import { avisoA1 } from "../../src/domain/validacion";
+import type { Vuelo } from "../../src/domain/tipos";
 
 const HOY = "2026-12-17";
 // Ejemplo 1 del SPEC, tal como se escribe en el formulario
-const ej1: FormularioVuelo = {
+const ej1: FormularioRegistro = {
+  tipo: "vuelo",
+  observaciones: "",
   fecha: "2026-03-14",
   avion: "Cessna 172",
   matricula: "ec-abc ",
@@ -25,7 +28,7 @@ const ej1: FormularioVuelo = {
   repostadoL: "40,0",
   consumidoL: "28,0",
 };
-const con = (cambios: Partial<FormularioVuelo>): FormularioVuelo => ({ ...ej1, ...cambios });
+const con = (cambios: Partial<FormularioRegistro>): FormularioRegistro => ({ ...ej1, ...cambios });
 
 describe("formulario vacío", () => {
   it("la fecha por defecto es hoy", () => {
@@ -147,9 +150,9 @@ describe("CA-07: aviso A1 (umbral de 6 minutos, incluido)", () => {
   });
 });
 
-describe("construirVuelo", () => {
+describe("construirRegistro", () => {
   it("normaliza matrícula, horas y números", () => {
-    const v = construirVuelo(con({ horaInicio: "9:00" }), "id-1", "2026-03-14T12:00:00Z");
+    const v = construirRegistro(con({ horaInicio: "9:00" }), "id-1", "2026-03-14T12:00:00Z");
     expect(v).toMatchObject({
       id: "id-1",
       tipo: "vuelo",
@@ -163,17 +166,17 @@ describe("construirVuelo", () => {
     });
   });
   it("sin repostado no guarda el campo", () => {
-    expect("repostadoL" in construirVuelo(con({ repostadoL: " " }), "x", "t")).toBe(false);
+    expect("repostadoL" in construirRegistro(con({ repostadoL: " " }), "x", "t")).toBe(false);
   });
   it("lanza error si se llama con datos inválidos", () => {
-    expect(() => construirVuelo(con({ horaFin: "" }), "x", "t")).toThrow();
+    expect(() => construirRegistro(con({ horaFin: "" }), "x", "t")).toThrow();
   });
 });
 
 describe("editar un vuelo guardado", () => {
-  const guardado = construirVuelo(ej1, "id-1", "2026-03-14T12:00:00Z");
+  const guardado = construirRegistro(ej1, "id-1", "2026-03-14T12:00:00Z") as Vuelo;
   it("ida y vuelta: formulario -> vuelo -> formulario", () => {
-    const f = formularioDesdeVuelo(guardado);
+    const f = formularioDesdeRegistro(guardado);
     expect(f).toMatchObject({
       matricula: "EC-ABC",
       cuentahorasInicio: "1234,5",
@@ -182,21 +185,106 @@ describe("editar un vuelo guardado", () => {
       consumidoL: "28,0",
     });
     expect(validarFormulario(f, HOY).errores).toEqual({});
-    expect(construirVuelo(f, "id-1", "2026-03-14T12:00:00Z")).toEqual(guardado);
+    expect(construirRegistro(f, "id-1", "2026-03-14T12:00:00Z")).toEqual(guardado);
   });
   it("sin repostado el campo queda vacío", () => {
     const sin = { ...guardado };
     delete sin.repostadoL;
-    expect(formularioDesdeVuelo(sin).repostadoL).toBe("");
+    expect(formularioDesdeRegistro(sin).repostadoL).toBe("");
   });
   it("al guardar los cambios, creadoEn no cambia y actualizadoEn sí", () => {
-    const f = { ...formularioDesdeVuelo(guardado), consumidoL: "30,0" };
-    const nuevo = construirVuelo(f, guardado.id, "2026-04-01T09:00:00Z", guardado.creadoEn);
+    const f = { ...formularioDesdeRegistro(guardado), consumidoL: "30,0" };
+    const nuevo = construirRegistro(f, guardado.id, "2026-04-01T09:00:00Z", guardado.creadoEn);
     expect(nuevo).toMatchObject({
       id: "id-1",
       creadoEn: "2026-03-14T12:00:00Z",
       actualizadoEn: "2026-04-01T09:00:00Z",
       consumidoL: 30,
     });
+  });
+});
+
+// Ejemplo 2 del SPEC, tal como se escribe en el formulario de mantenimiento
+const ej2: FormularioRegistro = {
+  ...formularioVacio(HOY, "mantenimiento"),
+  fecha: "2026-03-20",
+  avion: "Cessna 172",
+  matricula: "EC-ABC",
+  horaInicio: "09:00",
+  cuentahorasInicio: "1235,9",
+  horaFin: "09:25",
+  cuentahorasFin: "1236,3",
+  consumidoL: "6,0",
+};
+
+describe("CA-02 en vivo: ejemplo 2 (mantenimiento)", () => {
+  it("textos bajo el formulario", () => {
+    expect(calculoVivo(ej2)).toEqual({
+      bloque: "0:25",
+      vuelo: "—",
+      cuentahoras: "0,4 h (0:24)",
+      consumo: "14,4 L/h",
+    });
+  });
+  it("es válido y no muestra el aviso A1 (1 min de diferencia)", () => {
+    expect(validarFormulario(ej2, HOY)).toEqual({ errores: {}, avisos: [] });
+  });
+  it("ignora despegue, aterrizaje y repostado aunque tengan basura", () => {
+    const r = validarFormulario({ ...ej2, horaDespegue: "zz", horaAterrizaje: "99:99", repostadoL: "abc" }, HOY);
+    expect(r.errores).toEqual({});
+    expect(calculoVivo({ ...ej2, horaDespegue: "10:00", horaAterrizaje: "11:00" }).vuelo).toBe("—");
+  });
+});
+
+describe("CA-09: mantenimiento", () => {
+  it("se guarda sin despegue, aterrizaje ni repostado", () => {
+    const m = construirRegistro({ ...ej2, horaDespegue: "10:00", repostadoL: "40" }, "m1", "t");
+    expect(m).toEqual({
+      id: "m1",
+      tipo: "mantenimiento",
+      fecha: "2026-03-20",
+      avion: "Cessna 172",
+      matricula: "EC-ABC",
+      horaInicio: "09:00",
+      cuentahorasInicio: 1235.9,
+      horaFin: "09:25",
+      cuentahorasFin: 1236.3,
+      consumidoL: 6,
+      creadoEn: "t",
+      actualizadoEn: "t",
+    });
+    expect("horaDespegue" in m).toBe(false);
+    expect("repostadoL" in m).toBe(false);
+  });
+  it("admite observaciones (recortadas)", () => {
+    const m = construirRegistro({ ...ej2, observaciones: "  Nivel de aceite OK  " }, "m1", "t");
+    expect(m.observaciones).toBe("Nivel de aceite OK");
+    expect(construirRegistro({ ...ej2, observaciones: "   " }, "m1", "t").observaciones).toBeUndefined();
+  });
+  it("E4: fin anterior o igual al inicio", () => {
+    expect(validarFormulario({ ...ej2, horaFin: "08:59" }, HOY).errores.horas).toMatch(/medianoche/);
+    expect(validarFormulario({ ...ej2, horaFin: "09:00" }, HOY).errores.horas).toBeTruthy();
+  });
+  it("E1: faltan la hora de inicio o de fin", () => {
+    const r = validarFormulario({ ...ej2, horaInicio: "", horaFin: "" }, HOY);
+    expect(r.errores.horaInicio).toBeTruthy();
+    expect(r.errores.horaFin).toBeTruthy();
+  });
+  it("E9: observaciones de más de 500 caracteres", () => {
+    expect(validarFormulario({ ...ej2, observaciones: "a".repeat(500) }, HOY).errores).toEqual({});
+    expect(validarFormulario({ ...ej2, observaciones: "a".repeat(501) }, HOY).errores.observaciones).toBeTruthy();
+  });
+  it("ida y vuelta: formulario -> mantenimiento -> formulario", () => {
+    const m = construirRegistro({ ...ej2, observaciones: "Revisión" }, "m1", "t");
+    const f = formularioDesdeRegistro(m);
+    expect(f).toMatchObject({ tipo: "mantenimiento", cuentahorasInicio: "1235,9", consumidoL: "6,0", observaciones: "Revisión" });
+    expect(construirRegistro(f, "m1", "t")).toEqual(m);
+  });
+  it("cambiar un vuelo a mantenimiento descarta despegue y repostado", () => {
+    const v = construirRegistro(ej1, "x", "t");
+    const m = construirRegistro({ ...formularioDesdeRegistro(v), tipo: "mantenimiento" }, "x", "t");
+    expect(m.tipo).toBe("mantenimiento");
+    expect("horaDespegue" in m).toBe(false);
+    expect("repostadoL" in m).toBe(false);
   });
 });

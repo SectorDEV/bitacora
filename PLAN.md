@@ -70,7 +70,7 @@ Bitacora/
 Viven en `src/domain/`, con entrada y salida en datos simples:
 
 ```
-bloqueMin(reg) → number           vueloMin(reg) → number | null
+bloqueMin(reg) → number | null    vueloMin(reg) → number | null   // null si falta una hora válida
 cuentahorasDec(reg) → number      consumoLh(reg) → number | null   // null si bloque = 0
 totales(registros, periodo, filtro) → Totales
 validar(registro, hoy) → { errores, avisos }   // "hoy" se recibe como parámetro

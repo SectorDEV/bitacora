@@ -48,7 +48,7 @@ function cuentahorasTexto(r: Vuelo | Mantenimiento): string {
 describe("CA-01: ejemplo 1 (vuelo)", () => {
   it("bloque 1:35", () => {
     expect(bloqueMin(vuelo)).toBe(95);
-    expect(formatearDuracion(bloqueMin(vuelo))).toBe("1:35");
+    expect(formatearDuracion(bloqueMin(vuelo)!)).toBe("1:35");
   });
   it("vuelo 1:15", () => {
     expect(vueloMin(vuelo)).toBe(75);
@@ -65,7 +65,7 @@ describe("CA-01: ejemplo 1 (vuelo)", () => {
 
 describe("CA-02: ejemplo 2 (mantenimiento)", () => {
   it("bloque 0:25", () => {
-    expect(formatearDuracion(bloqueMin(mant))).toBe("0:25");
+    expect(formatearDuracion(bloqueMin(mant)!)).toBe("0:25");
   });
   it("sin tiempo de vuelo (—)", () => {
     expect(vueloMin(mant)).toBeNull();
@@ -128,8 +128,18 @@ describe("casos límite del consumo", () => {
   });
 });
 
-describe("horas no válidas", () => {
-  it("lanza un error claro", () => {
-    expect(() => bloqueMin({ ...mant, horaFin: "25:00" })).toThrow(/Hora no válida/);
+describe("horas no válidas o a medio escribir devuelven null", () => {
+  it.each(["", "1", "25:00", "10:5"])("hora fin %j", (h) => {
+    const r = { ...mant, horaFin: h };
+    expect(bloqueMin(r)).toBeNull();
+    expect(consumoLh(r)).toBeNull();
+  });
+  it("en un vuelo, el tiempo de vuelo también", () => {
+    expect(vueloMin({ ...vuelo, horaAterrizaje: "" })).toBeNull();
+    expect(vueloMin({ ...vuelo, horaDespegue: "1" })).toBeNull();
+    expect(bloqueMin({ ...vuelo, horaInicio: "" })).toBeNull();
+  });
+  it("la hora inicial inválida también anula el bloque", () => {
+    expect(bloqueMin({ ...mant, horaInicio: "abc" })).toBeNull();
   });
 });

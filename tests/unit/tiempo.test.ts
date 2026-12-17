@@ -26,4 +26,9 @@ describe("formatearDuracion", () => {
     const suma = horaAMinutos("0:40")! + horaAMinutos("0:50")!;
     expect(formatearDuracion(suma)).toBe("1:30");
   });
+  it("admite duraciones largas (totales) y negativas", () => {
+    expect(formatearDuracion(600)).toBe("10:00");
+    expect(formatearDuracion(1500)).toBe("25:00");
+    expect(formatearDuracion(-30)).toBe("-0:30");
+  });
 });

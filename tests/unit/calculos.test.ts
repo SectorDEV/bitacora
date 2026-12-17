@@ -103,6 +103,31 @@ describe("redondeo sin errores de coma flotante", () => {
   });
 });
 
+describe("casos límite del consumo", () => {
+  const con = (inicio: string, fin: string, litros: number): Mantenimiento => ({
+    ...mant,
+    horaInicio: inicio,
+    horaFin: fin,
+    consumidoL: litros,
+  });
+  it("0 litros con bloque > 0 da 0 (no null)", () => {
+    expect(consumoLh(con("09:00", "09:25", 0))).toBe(0);
+  });
+  it("bloque de 1 minuto con muchos litros", () => {
+    expect(consumoLh(con("09:00", "09:01", 10))).toBe(600);
+  });
+  it("decimales difíciles en coma flotante", () => {
+    // 28,3 L en 95 min = 17,873… -> 17,9
+    expect(consumoLh(con("10:00", "11:35", 28.3))).toBe(17.9);
+  });
+  it("empate de redondeo: 0,1 L en 0:40 = 0,15 sube a 0,2 (Math.round)", () => {
+    expect(consumoLh(con("09:00", "09:40", 0.1))).toBe(0.2);
+  });
+  it("el bloque puede pasar de 1 hora", () => {
+    expect(bloqueMin(con("08:00", "17:59", 1))).toBe(599);
+  });
+});
+
 describe("horas no válidas", () => {
   it("lanza un error claro", () => {
     expect(() => bloqueMin({ ...mant, horaFin: "25:00" })).toThrow(/Hora no válida/);

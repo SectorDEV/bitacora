@@ -13,6 +13,11 @@ describe("parsearCuentahoras", () => {
     expect(parsearCuentahoras("1234.5")).toBe(12345);
     expect(parsearCuentahoras("12")).toBe(120);
   });
+  it("acepta ceros y espacios a los lados", () => {
+    expect(parsearCuentahoras("1,0")).toBe(10);
+    expect(parsearCuentahoras("0,0")).toBe(0);
+    expect(parsearCuentahoras(" 1,5 ")).toBe(15);
+  });
   it("rechaza más de 1 decimal, negativos y basura", () => {
     for (const x of ["1,25", "-1,0", "a", "", "1,", "1,2,3"]) {
       expect(parsearCuentahoras(x)).toBeNull();

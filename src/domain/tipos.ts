@@ -5,6 +5,10 @@
 
 export type TipoVuelo = "local" | "travesía" | "instrucción" | "otro";
 
+/** Tipos de vuelo permitidos (SPEC 3.1) y longitud máxima de un aeródromo (E9). */
+export const TIPOS_VUELO: readonly TipoVuelo[] = ["local", "travesía", "instrucción", "otro"];
+export const MAX_AERODROMO = 40;
+
 interface RegistroBase {
   id: string;
   fecha: string; // AAAA-MM-DD

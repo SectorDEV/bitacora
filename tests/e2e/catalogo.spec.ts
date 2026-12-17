@@ -37,7 +37,7 @@ test("catálogo de aviones: añadir, usar, renombrar y borrar sin tocar los regi
   // El avión del catálogo se elige al registrar un vuelo
   await ir(page, "Vuelos");
   await page.getByRole("button", { name: "Registrar el primer vuelo" }).click();
-  await page.locator("form select").selectOption("EC-ABC");
+  await page.locator("form select").first().selectOption("EC-ABC");
   await page.getByLabel("Fecha").fill("2026-03-14");
   await page.getByLabel("Hora de inicio").fill("10:00");
   await page.getByLabel("Cuentahoras de inicio").fill("1234,5");

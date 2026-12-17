@@ -9,7 +9,6 @@ import {
 } from "../../src/data/repositorio";
 import { aCsv } from "../../src/domain/csv";
 import {
-  conservarDetalles,
   construirRegistro,
   formularioDesdeRegistro,
 } from "../../src/domain/formulario";
@@ -526,32 +525,22 @@ describe("CA-30 con la base: exportar, borrar todo e importar", () => {
   });
 });
 
-describe("conservar los detalles al editar un vuelo importado", () => {
-  it("el formulario no maneja tipo de vuelo ni aeródromos: se conservan al guardar", () => {
+describe("editar un vuelo importado conserva sus detalles", () => {
+  it("el formulario maneja tipo de vuelo, aeródromos y observaciones: no se pierden al guardar", () => {
     const f = { ...formularioDesdeRegistro(ej1), consumidoL: "30,0" };
-    const sinDetalles = construirRegistro(f, ej1.id, "t", ej1.creadoEn);
-    expect(sinDetalles).not.toHaveProperty("tipoVuelo");
-    const guardado = conservarDetalles(sinDetalles, ej1) as Vuelo;
+    const guardado = construirRegistro(f, ej1.id, "t", ej1.creadoEn) as Vuelo;
     expect(guardado).toMatchObject({
       tipoVuelo: "travesía",
       aerodromoSalida: "LECU",
       aerodromoLlegada: "LEVS",
+      observaciones: ej1.observaciones,
       consumidoL: 30,
     });
   });
-  it("sin original o en mantenimientos no cambia nada", () => {
-    const m = construirRegistro(formularioDesdeRegistro(ej2), "x", "t");
-    expect(conservarDetalles(m, undefined)).toBe(m);
-    expect(conservarDetalles(m, ej2)).toBe(m);
-    const v = construirRegistro(formularioDesdeRegistro(otro), "x", "t");
-    expect(conservarDetalles(v, otro)).toEqual(v);
-  });
-  it("si se cambia un vuelo a mantenimiento no arrastra los detalles", () => {
-    const m = construirRegistro(
-      { ...formularioDesdeRegistro(ej1), tipo: "mantenimiento" },
-      ej1.id,
-      "t",
-    );
-    expect(conservarDetalles(m, ej1)).toBe(m);
+  it("si se cambia un vuelo a mantenimiento no arrastra tipo de vuelo ni aeródromos", () => {
+    const m = construirRegistro({ ...formularioDesdeRegistro(ej1), tipo: "mantenimiento" }, ej1.id, "t");
+    expect(m.tipo).toBe("mantenimiento");
+    for (const campo of ["tipoVuelo", "aerodromoSalida", "aerodromoLlegada"]) expect(m).not.toHaveProperty(campo);
+    expect(m.observaciones).toBe(ej1.observaciones); // las observaciones sí existen en los dos tipos
   });
 });

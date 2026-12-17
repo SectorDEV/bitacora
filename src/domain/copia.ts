@@ -1,17 +1,13 @@
 // Copia de seguridad en JSON (SPEC 3.3 y 7.2 a 7.3): crear, validar y fusionar.
 // Todo puro: la fecha de hoy y la de exportación entran como parámetros.
 import { validarFormulario, type FormularioRegistro } from "./formulario";
+import { MAX_AERODROMO, TIPOS_VUELO } from "./tipos";
 import type { Mantenimiento, Registro, TipoVuelo, Vuelo } from "./tipos";
+
+export { MAX_AERODROMO, TIPOS_VUELO };
 
 /** Versión del esquema de datos. Debe coincidir con la versión 1 de Dexie. */
 export const VERSION_COPIA = 1;
-export const TIPOS_VUELO: readonly TipoVuelo[] = [
-  "local",
-  "travesía",
-  "instrucción",
-  "otro",
-];
-export const MAX_AERODROMO = 40;
 
 export interface AvionCatalogo {
   avion: string;
@@ -92,6 +88,9 @@ function comoFormulario(r: Registro): FormularioRegistro {
     cuentahorasFin: n(r.cuentahorasFin),
     repostadoL: r.tipo === "vuelo" ? n(r.repostadoL) : "",
     consumidoL: n(r.consumidoL),
+    tipoVuelo: r.tipo === "vuelo" ? (r.tipoVuelo ?? "") : "",
+    aerodromoSalida: r.tipo === "vuelo" ? (r.aerodromoSalida ?? "") : "",
+    aerodromoLlegada: r.tipo === "vuelo" ? (r.aerodromoLlegada ?? "") : "",
     observaciones: r.observaciones ?? "",
   };
 }

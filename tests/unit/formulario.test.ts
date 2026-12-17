@@ -15,6 +15,9 @@ const HOY = "2026-12-17";
 // Ejemplo 1 del SPEC, tal como se escribe en el formulario
 const ej1: FormularioRegistro = {
   tipo: "vuelo",
+  tipoVuelo: "",
+  aerodromoSalida: "",
+  aerodromoLlegada: "",
   observaciones: "",
   fecha: "2026-03-14",
   avion: "Cessna 172",
@@ -286,5 +289,46 @@ describe("CA-09: mantenimiento", () => {
     expect(m.tipo).toBe("mantenimiento");
     expect("horaDespegue" in m).toBe(false);
     expect("repostadoL" in m).toBe(false);
+  });
+});
+
+describe("CA-23: bloque Detalles de un vuelo", () => {
+  const detalles = con({ tipoVuelo: "travesía", aerodromoSalida: " LECU ", aerodromoLlegada: "LEVS", observaciones: "Vuelo de prueba" });
+  it("un vuelo con travesía, LECU, LEVS y observaciones se guarda y se vuelve a abrir igual", () => {
+    expect(validarFormulario(detalles, HOY).errores).toEqual({});
+    const v = construirRegistro(detalles, "id", "t") as Vuelo;
+    expect(v).toMatchObject({ tipoVuelo: "travesía", aerodromoSalida: "LECU", aerodromoLlegada: "LEVS", observaciones: "Vuelo de prueba" });
+    expect(formularioDesdeRegistro(v)).toMatchObject({
+      tipoVuelo: "travesía",
+      aerodromoSalida: "LECU",
+      aerodromoLlegada: "LEVS",
+      observaciones: "Vuelo de prueba",
+    });
+  });
+  it("un vuelo sin detalles también se guarda y no lleva esos campos", () => {
+    const v = construirRegistro(ej1, "id", "t");
+    expect(validarFormulario(ej1, HOY).errores).toEqual({});
+    for (const campo of ["tipoVuelo", "aerodromoSalida", "aerodromoLlegada", "observaciones"]) expect(v).not.toHaveProperty(campo);
+  });
+  it("los textos vacíos o con solo espacios se guardan como sin valor", () => {
+    const v = construirRegistro(con({ aerodromoSalida: "   ", aerodromoLlegada: "", observaciones: "  " }), "id", "t");
+    for (const campo of ["aerodromoSalida", "aerodromoLlegada", "observaciones"]) expect(v).not.toHaveProperty(campo);
+  });
+  it("E9: un aeródromo de 41 caracteres no se guarda; de 40 sí", () => {
+    expect(validarFormulario(con({ aerodromoSalida: "x".repeat(41) }), HOY).errores.aerodromoSalida).toBeTruthy();
+    expect(validarFormulario(con({ aerodromoLlegada: "x".repeat(41) }), HOY).errores.aerodromoLlegada).toBeTruthy();
+    expect(validarFormulario(con({ aerodromoSalida: "x".repeat(40), aerodromoLlegada: "x".repeat(40) }), HOY).errores).toEqual({});
+  });
+  it("E9: el tipo de vuelo debe ser uno de los permitidos", () => {
+    for (const t of ["local", "travesía", "instrucción", "otro", ""]) {
+      expect(validarFormulario(con({ tipoVuelo: t }), HOY).errores.tipoVuelo, t).toBeUndefined();
+    }
+    expect(validarFormulario(con({ tipoVuelo: "acrobacia" }), HOY).errores.tipoVuelo).toBeTruthy();
+  });
+  it("en un mantenimiento se ignoran el tipo de vuelo y los aeródromos", () => {
+    const m = { ...ej2, tipoVuelo: "acrobacia", aerodromoSalida: "x".repeat(99) };
+    expect(validarFormulario(m, HOY).errores).toEqual({});
+    const r = construirRegistro(m, "id", "t");
+    for (const campo of ["tipoVuelo", "aerodromoSalida", "aerodromoLlegada"]) expect(r).not.toHaveProperty(campo);
   });
 });

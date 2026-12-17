@@ -57,6 +57,11 @@ export function ListaVuelos({ db, alNuevo, alEditar, filtro, alCambiarFiltro }: 
                     {f.matricula}
                   </span>
                 </span>
+                {f.detalle && (
+                  <span class="fila-ruta" data-test="detalle">
+                    {f.detalle}
+                  </span>
+                )}
                 <span class="fila-datos">
                   <span>
                     <small>Vuelo</small> {f.vuelo}

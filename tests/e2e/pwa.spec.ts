@@ -135,7 +135,10 @@ test("avisa cuando hay una versión nueva y se actualiza al aceptar", async ({ p
     await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.update());
     await expect(aviso).toBeVisible();
     await aviso.getByRole("button", { name: "Actualizar" }).click();
-    await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.waiting ?? null)).toBeNull();
+    // La página se recarga con el worker nuevo: se espera a que no quede ninguno en espera.
+    await expect
+      .poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.waiting ?? null).catch(() => "recargando"))
+      .toBeNull();
     await expect(page.getByRole("heading", { name: "Vuelos" })).toBeVisible();
     await expect(aviso).toBeHidden();
   } finally {

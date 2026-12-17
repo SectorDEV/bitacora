@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filaLista, ordenarRecientes } from "../../src/domain/lista";
+import { filaLista, ordenarRecientes, textoDetalle } from "../../src/domain/lista";
 import { textoFecha } from "../../src/domain/formato";
 import type { Mantenimiento, Vuelo } from "../../src/domain/tipos";
 
@@ -40,7 +40,7 @@ describe("filaLista", () => {
   it("ejemplo 1: fecha, vuelo, bloque y litros consumidos", () => {
     expect(filaLista(ej1)).toEqual({
       id: "1", tipo: "vuelo", fecha: "14/03/2026", matricula: "EC-ABC",
-      vuelo: "1:15", bloque: "1:35", consumido: "28,0 L",
+      vuelo: "1:15", bloque: "1:35", consumido: "28,0 L", detalle: "",
     });
   });
   it("ejemplo 2: el mantenimiento no tiene tiempo de vuelo (—)", () => {
@@ -54,5 +54,25 @@ describe("filaLista", () => {
 describe("textoFecha", () => {
   it("AAAA-MM-DD -> dd/mm/aaaa", () => {
     expect(textoFecha("2026-03-04")).toBe("04/03/2026");
+  });
+});
+
+describe("CA-23: ruta y tipo de vuelo en la lista", () => {
+  it("LECU → LEVS y el tipo de vuelo", () => {
+    const v: Vuelo = { ...ej1, aerodromoSalida: "LECU", aerodromoLlegada: "LEVS", tipoVuelo: "travesía" };
+    expect(textoDetalle(v)).toBe("LECU → LEVS · travesía");
+    expect(filaLista(v).detalle).toBe("LECU → LEVS · travesía");
+  });
+  it("solo la ruta, solo el tipo o ninguno", () => {
+    expect(textoDetalle({ ...ej1, aerodromoSalida: "LECU", aerodromoLlegada: "LEVS" })).toBe("LECU → LEVS");
+    expect(textoDetalle({ ...ej1, tipoVuelo: "local" })).toBe("local");
+    expect(textoDetalle(ej1)).toBe("");
+  });
+  it("si falta un aeródromo se muestra —", () => {
+    expect(textoDetalle({ ...ej1, aerodromoSalida: "LECU" })).toBe("LECU → —");
+    expect(textoDetalle({ ...ej1, aerodromoLlegada: "LEVS" })).toBe("— → LEVS");
+  });
+  it("un mantenimiento no tiene ruta", () => {
+    expect(textoDetalle(ej2)).toBe("");
   });
 });

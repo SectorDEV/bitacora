@@ -1,6 +1,8 @@
+import { useEffect } from "preact/hooks";
 import { useRegisterSW } from "virtual:pwa-register/preact";
 
 const CADA_HORA = 60 * 60 * 1000;
+const OCULTAR_AVISO_SIN_CONEXION = 6000;
 
 /**
  * Avisos del service worker: "ya funciona sin conexión" la primera vez, y "hay una versión
@@ -19,6 +21,13 @@ export function AvisoPwa() {
         setInterval(() => navigator.onLine && registro.update(), CADA_HORA);
     },
   });
+
+  // El aviso informativo se quita solo: no debe tapar el formulario. El de versión nueva espera al usuario.
+  useEffect(() => {
+    if (!listaSinConexion) return;
+    const t = setTimeout(() => setListaSinConexion(false), OCULTAR_AVISO_SIN_CONEXION);
+    return () => clearTimeout(t);
+  }, [listaSinConexion]);
 
   if (!hayVersionNueva && !listaSinConexion) return null;
 

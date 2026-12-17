@@ -1,14 +1,14 @@
 // Importación de CSV (SPEC 7.4): lectura del archivo, validación todo o nada y
 // detección de duplicados por contenido. Solo se acepta el formato de 7.1.
 // Todo puro: la fecha de hoy, los id nuevos y la hora actual entran como parámetros.
-import { MAX_AERODROMO, TIPOS_VUELO, type AvionCatalogo } from "./copia";
+import type { AvionCatalogo } from "./copia";
 import {
   construirRegistro,
   validarFormulario,
   type FormularioRegistro,
 } from "./formulario";
 import { horaAMinutos, minutosAHora } from "./tiempo";
-import type { Registro, TipoVuelo, Vuelo } from "./tipos";
+import type { Registro } from "./tipos";
 
 export const COLUMNAS_OBLIGATORIAS = [
   "tipo",
@@ -31,18 +31,10 @@ export interface ErrorImportacion {
   motivo: string;
 }
 
-/** Campos del vuelo que el formulario no maneja pero el CSV sí. */
-export interface DetallesVuelo {
-  tipoVuelo?: TipoVuelo;
-  aerodromoSalida?: string;
-  aerodromoLlegada?: string;
-}
-
 /** Una fila ya validada, lista para convertirse en registro. */
 export interface BorradorFila {
   linea: number;
   formulario: FormularioRegistro;
-  detalles: DetallesVuelo;
 }
 
 export type ResultadoLectura =
@@ -136,6 +128,9 @@ const COLUMNA_DE: Record<string, string> = {
   cuentahorasFin: "cuentahoras_fin",
   repostadoL: "repostado_l",
   consumidoL: "consumido_l",
+  tipoVuelo: "tipo_vuelo",
+  aerodromoSalida: "aerodromo_salida",
+  aerodromoLlegada: "aerodromo_llegada",
   observaciones: "observaciones",
   horas: "horas",
 };
@@ -201,6 +196,10 @@ export function leerCsv(texto: string, hoy: string): ResultadoLectura {
       cuentahorasFin: celda("cuentahoras_fin"),
       repostadoL: celda("repostado_l"),
       consumidoL: celda("consumido_l"),
+      // El tipo de vuelo y los aeródromos solo existen en un vuelo.
+      tipoVuelo: tipo === "vuelo" ? celda("tipo_vuelo").toLowerCase() : "",
+      aerodromoSalida: tipo === "vuelo" ? celda("aerodromo_salida") : "",
+      aerodromoLlegada: tipo === "vuelo" ? celda("aerodromo_llegada") : "",
       observaciones: celda("observaciones"),
     };
 
@@ -211,27 +210,7 @@ export function leerCsv(texto: string, hoy: string): ResultadoLectura {
       error(COLUMNA_DE[campo] ?? campo, motivo);
     }
 
-    // E9 en los campos que solo existen en el CSV (el formulario no los maneja).
-    const detalles: DetallesVuelo = {};
-    if (tipo === "vuelo") {
-      const tipoVuelo = celda("tipo_vuelo").toLowerCase();
-      if (tipoVuelo) {
-        if (TIPOS_VUELO.includes(tipoVuelo as TipoVuelo))
-          detalles.tipoVuelo = tipoVuelo as TipoVuelo;
-        else error("tipo_vuelo", `Debe ser uno de: ${TIPOS_VUELO.join(", ")}.`);
-      }
-      for (const [columna, campo] of [
-        ["aerodromo_salida", "aerodromoSalida"],
-        ["aerodromo_llegada", "aerodromoLlegada"],
-      ] as const) {
-        const valor = celda(columna);
-        if (valor.length > MAX_AERODROMO)
-          error(columna, `Máximo ${MAX_AERODROMO} caracteres.`);
-        else if (valor) detalles[campo] = valor;
-      }
-    }
-    if (errores.length === antes)
-      borradores.push({ linea: fila.linea, formulario, detalles });
+    if (errores.length === antes) borradores.push({ linea: fila.linea, formulario });
   }
 
   return errores.length > 0 ? { ok: false, errores } : { ok: true, borradores };
@@ -300,8 +279,6 @@ export function prepararImportacion(
     }
     vistas.add(clave);
     const registro = construirRegistro(f, nuevoId(), ahora);
-    if (registro.tipo === "vuelo")
-      Object.assign(registro satisfies Vuelo, b.detalles);
     nuevos.push(registro);
   }
 

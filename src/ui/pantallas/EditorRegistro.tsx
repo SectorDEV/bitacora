@@ -9,7 +9,6 @@ import {
 } from "../../data/repositorio";
 import {
   calculoVivo,
-  conservarDetalles,
   construirRegistro,
   cuentahorasATexto,
   formularioDesdeRegistro,
@@ -18,7 +17,7 @@ import {
   type CampoFormulario,
   type FormularioRegistro,
 } from "../../domain/formulario";
-import type { Registro } from "../../domain/tipos";
+import { TIPOS_VUELO, type Registro } from "../../domain/tipos";
 import { Campo } from "../componentes/Campo";
 import { hoyLocal } from "../fecha";
 
@@ -51,6 +50,10 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
   const [inicioManual, setInicioManual] = useState(editando);
   const [confirmandoBorrado, setConfirmandoBorrado] = useState(false);
   const [fallo, setFallo] = useState("");
+  // "Detalles (opcional)" va plegado por defecto; se abre solo si el registro ya tiene alguno.
+  const [detallesAbiertos, setDetallesAbiertos] = useState(
+    () => !!(form.tipoVuelo || form.aerodromoSalida || form.aerodromoLlegada || form.observaciones),
+  );
 
   const { errores, avisos } = useMemo(
     () => validarFormulario(form, hoy),
@@ -129,10 +132,7 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
     if (Object.keys(errores).length > 0) return;
     try {
       const ahora = new Date().toISOString();
-      const registro = conservarDetalles(
-        construirRegistro(form, original?.id ?? crypto.randomUUID(), ahora, original?.creadoEn),
-        original,
-      );
+      const registro = construirRegistro(form, original?.id ?? crypto.randomUUID(), ahora, original?.creadoEn);
       await guardarRegistro(db, registro);
       alTerminar();
     } catch {
@@ -151,6 +151,8 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
   }
 
   const esVuelo = form.tipo === "vuelo";
+  const errorEnDetalles =
+    intentado && !!(errores.tipoVuelo || errores.aerodromoSalida || errores.aerodromoLlegada || errores.observaciones);
   const nombre = esVuelo ? "vuelo" : "mantenimiento";
 
   const ver = (campo: CampoFormulario) =>
@@ -314,19 +316,56 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
           />
         </Campo>
 
-        {!esVuelo && (
-          <Campo
-            etiqueta="Observaciones (opcional)"
-            error={ver("observaciones")}
-            ayuda="Qué se comprobó en el mantenimiento."
-          >
-            <textarea
-              rows={3}
-              value={form.observaciones}
-              onInput={(e) => cambiar("observaciones", e.currentTarget.value)}
-            />
-          </Campo>
-        )}
+        <details
+          class="detalles"
+          open={detallesAbiertos || errorEnDetalles}
+          onToggle={(e) => setDetallesAbiertos(e.currentTarget.open)}
+        >
+          <summary>Detalles (opcional)</summary>
+          <div class="formulario">
+            {esVuelo && (
+              <>
+                <Campo etiqueta="Tipo de vuelo" error={ver("tipoVuelo")}>
+                  <select value={form.tipoVuelo} onChange={(e) => cambiar("tipoVuelo", e.currentTarget.value)}>
+                    <option value="">Sin especificar</option>
+                    {TIPOS_VUELO.map((t) => (
+                      <option value={t}>{t}</option>
+                    ))}
+                  </select>
+                </Campo>
+                <Campo etiqueta="Aeródromo de salida" error={ver("aerodromoSalida")}>
+                  <input
+                    type="text"
+                    value={form.aerodromoSalida}
+                    placeholder="LECU"
+                    autocapitalize="characters"
+                    onInput={(e) => cambiar("aerodromoSalida", e.currentTarget.value)}
+                  />
+                </Campo>
+                <Campo etiqueta="Aeródromo de llegada" error={ver("aerodromoLlegada")}>
+                  <input
+                    type="text"
+                    value={form.aerodromoLlegada}
+                    placeholder="LEVS"
+                    autocapitalize="characters"
+                    onInput={(e) => cambiar("aerodromoLlegada", e.currentTarget.value)}
+                  />
+                </Campo>
+              </>
+            )}
+            <Campo
+              etiqueta="Observaciones"
+              error={ver("observaciones")}
+              ayuda={esVuelo ? undefined : "Qué se comprobó en el mantenimiento."}
+            >
+              <textarea
+                rows={3}
+                value={form.observaciones}
+                onInput={(e) => cambiar("observaciones", e.currentTarget.value)}
+              />
+            </Campo>
+          </div>
+        </details>
 
         {avisos.length > 0 && (
           <section class="avisos" aria-label="Avisos">

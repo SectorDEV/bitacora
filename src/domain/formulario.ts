@@ -5,7 +5,7 @@ import { aDecimas, formatearCuentahoras, parsearCuentahoras } from "./cuentahora
 import { consumoDesde } from "./calculos";
 import { textoConsumo, textoCuentahoras, textoDuracion } from "./formato";
 import { horaAMinutos, minutosAHora } from "./tiempo";
-import type { Mantenimiento, Registro, Vuelo } from "./tipos";
+import { MAX_AERODROMO, TIPOS_VUELO, type Mantenimiento, type Registro, type TipoVuelo, type Vuelo } from "./tipos";
 import { avisoA1, validar } from "./validacion";
 
 /** Lo escrito en cada campo, tal cual (texto). */
@@ -22,6 +22,10 @@ export interface FormularioRegistro {
   cuentahorasFin: string;
   repostadoL: string;
   consumidoL: string;
+  /** Detalles (opcionales): el tipo de vuelo y los aeródromos solo existen en un vuelo. */
+  tipoVuelo: string; // "" o uno de TIPOS_VUELO
+  aerodromoSalida: string;
+  aerodromoLlegada: string;
   observaciones: string;
 }
 
@@ -50,6 +54,9 @@ export function formularioVacio(hoy: string, tipo: FormularioRegistro["tipo"] = 
     cuentahorasFin: "",
     repostadoL: "",
     consumidoL: "",
+    tipoVuelo: "",
+    aerodromoSalida: "",
+    aerodromoLlegada: "",
     observaciones: "",
   };
 }
@@ -119,6 +126,13 @@ export function validarFormulario(f: FormularioRegistro, hoy: string): Resultado
   // E9: observaciones demasiado largas.
   if (f.observaciones.trim().length > MAX_OBSERVACIONES) {
     errores.observaciones = `Máximo ${MAX_OBSERVACIONES} caracteres.`;
+  }
+
+  // E9: tipo de vuelo y aeródromos (solo en un vuelo).
+  if (esVuelo) {
+    if (f.tipoVuelo && !TIPOS_VUELO.includes(f.tipoVuelo as TipoVuelo)) errores.tipoVuelo = "Elige un tipo de vuelo de la lista.";
+    if (f.aerodromoSalida.trim().length > MAX_AERODROMO) errores.aerodromoSalida = `Máximo ${MAX_AERODROMO} caracteres.`;
+    if (f.aerodromoLlegada.trim().length > MAX_AERODROMO) errores.aerodromoLlegada = `Máximo ${MAX_AERODROMO} caracteres.`;
   }
 
   // E3 (vuelo) o E4 (mantenimiento): orden de las horas, solo si todas son válidas.
@@ -225,7 +239,16 @@ export function formularioDesdeRegistro(r: Registro): FormularioRegistro {
     observaciones: r.observaciones ?? "",
   };
   if (r.tipo === "mantenimiento") {
-    return { ...comun, tipo: "mantenimiento", horaDespegue: "", horaAterrizaje: "", repostadoL: "" };
+    return {
+      ...comun,
+      tipo: "mantenimiento",
+      horaDespegue: "",
+      horaAterrizaje: "",
+      repostadoL: "",
+      tipoVuelo: "",
+      aerodromoSalida: "",
+      aerodromoLlegada: "",
+    };
   }
   return {
     ...comun,
@@ -233,6 +256,9 @@ export function formularioDesdeRegistro(r: Registro): FormularioRegistro {
     horaDespegue: r.horaDespegue,
     horaAterrizaje: r.horaAterrizaje,
     repostadoL: r.repostadoL === undefined ? "" : litros(r.repostadoL),
+    tipoVuelo: r.tipoVuelo ?? "",
+    aerodromoSalida: r.aerodromoSalida ?? "",
+    aerodromoLlegada: r.aerodromoLlegada ?? "",
   };
 }
 
@@ -277,21 +303,9 @@ export function construirRegistro(f: FormularioRegistro, id: string, ahora: stri
     horaAterrizaje: hora(f.horaAterrizaje),
   };
   if (f.repostadoL.trim()) vuelo.repostadoL = numero(f.repostadoL);
+  if (f.tipoVuelo) vuelo.tipoVuelo = f.tipoVuelo as TipoVuelo;
+  if (f.aerodromoSalida.trim()) vuelo.aerodromoSalida = f.aerodromoSalida.trim();
+  if (f.aerodromoLlegada.trim()) vuelo.aerodromoLlegada = f.aerodromoLlegada.trim();
   if (observaciones) vuelo.observaciones = observaciones;
   return vuelo;
-}
-
-/**
- * El formulario no maneja el tipo de vuelo ni los aeródromos (llegan por importación o copia).
- * Al editar un vuelo se conservan, para no perderlos al guardar.
- */
-export function conservarDetalles(nuevo: Registro, original: Registro | undefined): Registro {
-  if (nuevo.tipo !== "vuelo" || original?.tipo !== "vuelo") return nuevo;
-  const { tipoVuelo, aerodromoSalida, aerodromoLlegada } = original;
-  return {
-    ...nuevo,
-    ...(tipoVuelo !== undefined ? { tipoVuelo } : {}),
-    ...(aerodromoSalida !== undefined ? { aerodromoSalida } : {}),
-    ...(aerodromoLlegada !== undefined ? { aerodromoLlegada } : {}),
-  };
 }

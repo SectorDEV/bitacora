@@ -92,3 +92,8 @@ input, select, textarea { width: 100%; padding: 10px; font: inherit; border: 1px
 .nuevo-avion { background: #fff; border: 1px solid var(--borde); border-radius: 8px; padding: 12px; }
 .nuevo-avion h3 { margin: 0; font-size: 1rem; }
 .botones .primario { color: #fff; background: var(--azul); border-color: var(--azul); font-weight: 700; }
+.detalles { background: #fff; border: 1px solid var(--borde); border-radius: 8px; padding: 0 12px; }
+.detalles summary { padding: 12px 0; font-weight: 600; cursor: pointer; }
+.detalles[open] summary { border-bottom: 1px solid var(--borde); margin-bottom: 12px; }
+.detalles .formulario { padding-bottom: 12px; }
+.fila-ruta { color: #475569; font-size: .85rem; }

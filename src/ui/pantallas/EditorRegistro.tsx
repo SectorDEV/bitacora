@@ -145,7 +145,7 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
         ahora,
         original?.creadoEn,
       );
-      await guardarRegistro(db, registro);
+      await guardarRegistro(db, registro, original);
       alTerminar();
     } catch {
       setFallo("No se ha podido guardar. Inténtalo de nuevo.");

@@ -1,7 +1,14 @@
 // Lógica pura del formulario de vuelo y de mantenimiento: recibe lo que el usuario ha escrito
 // (todo texto), valida en vivo y calcula los tiempos. La interfaz solo pinta.
 // La fecha de hoy entra como parámetro (E7): el dominio no usa `Date`.
-import { aDecimas, formatearCuentahoras, parsearCuentahoras } from "./cuentahoras";
+import {
+  aDecimas,
+  formatearCuentahoras,
+  MAX_CUENTAHORAS_DEC,
+  MAX_LITROS_DEC,
+  parsearConTope,
+  parsearCuentahoras,
+} from "./cuentahoras";
 import { consumoDesde } from "./calculos";
 import { textoConsumo, textoCuentahoras, textoDuracion } from "./formato";
 import { horaAMinutos, minutosAHora } from "./tiempo";
@@ -79,7 +86,8 @@ export function fechaValida(texto: string): boolean {
   return mes >= 1 && mes <= 12 && dia >= 1 && dia <= diasDelMes(anio, mes);
 }
 
-const MSG_NUMERO = "Número sin negativos y con un decimal como máximo (ej. 1234,5).";
+const MSG_CUENTAHORAS = "Número sin negativos, con un decimal como máximo y hasta 999.999,9.";
+const MSG_LITROS = "Número sin negativos, con un decimal como máximo y hasta 9.999,9.";
 
 export function validarFormulario(f: FormularioRegistro, hoy: string): ResultadoValidacion {
   const errores: ErroresFormulario = {};
@@ -109,9 +117,9 @@ export function validarFormulario(f: FormularioRegistro, hoy: string): Resultado
   const cuentahoras = {} as Record<"cuentahorasInicio" | "cuentahorasFin", number | null>;
   for (const campo of ["cuentahorasInicio", "cuentahorasFin"] as const) {
     const texto = f[campo].trim();
-    cuentahoras[campo] = parsearCuentahoras(texto);
+    cuentahoras[campo] = parsearConTope(texto, MAX_CUENTAHORAS_DEC);
     if (!texto) errores[campo] = "Falta el cuentahoras.";
-    else if (cuentahoras[campo] === null) errores[campo] = MSG_NUMERO;
+    else if (cuentahoras[campo] === null) errores[campo] = MSG_CUENTAHORAS;
   }
   const ini = cuentahoras.cuentahorasInicio;
   const fin = cuentahoras.cuentahorasFin;
@@ -119,9 +127,9 @@ export function validarFormulario(f: FormularioRegistro, hoy: string): Resultado
     errores.cuentahorasFin = "El cuentahoras final no puede ser menor que el inicial.";
   }
 
-  if (esVuelo && f.repostadoL.trim() && parsearCuentahoras(f.repostadoL) === null) errores.repostadoL = MSG_NUMERO;
+  if (esVuelo && f.repostadoL.trim() && parsearConTope(f.repostadoL, MAX_LITROS_DEC) === null) errores.repostadoL = MSG_LITROS;
   if (!f.consumidoL.trim()) errores.consumidoL = "Falta el consumo.";
-  else if (parsearCuentahoras(f.consumidoL) === null) errores.consumidoL = MSG_NUMERO;
+  else if (parsearConTope(f.consumidoL, MAX_LITROS_DEC) === null) errores.consumidoL = MSG_LITROS;
 
   // E9: observaciones demasiado largas.
   if (f.observaciones.trim().length > MAX_OBSERVACIONES) {

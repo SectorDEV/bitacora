@@ -8,17 +8,29 @@ import type { Registro } from "../domain/tipos";
 const CLAVE_ULTIMO_AVION = "ultimoAvion";
 
 /**
- * Guarda un registro, añade su avión al catálogo si es nuevo (por matrícula) y
- * recuerda el último avión usado. Todo en una sola transacción: o entra todo o nada.
+ * Guarda un registro. Todo en una sola transacción: o entra todo o nada.
+ *
+ * Alta: añade su avión al catálogo si es nuevo (por matrícula) y recuerda el último avión.
+ * Edición (`anterior` = el registro tal como estaba): no toca el "último avión" ni
+ * reescribe el catálogo, para no resucitar un avión borrado ni volver a un modelo
+ * renombrado. Solo si se cambió de matrícula y la nueva no está en el catálogo, se añade.
  */
 export async function guardarRegistro(
   db: BitacoraDB,
   reg: Registro,
+  anterior?: Registro,
 ): Promise<void> {
   await db.transaction("rw", db.registros, db.aviones, db.meta, async () => {
     await db.registros.put(reg);
-    await db.aviones.put({ matricula: reg.matricula, avion: reg.avion });
-    await db.meta.put({ clave: CLAVE_ULTIMO_AVION, valor: reg.matricula });
+    if (!anterior) {
+      await db.aviones.put({ matricula: reg.matricula, avion: reg.avion });
+      await db.meta.put({ clave: CLAVE_ULTIMO_AVION, valor: reg.matricula });
+    } else if (
+      anterior.matricula !== reg.matricula &&
+      !(await db.aviones.get(reg.matricula))
+    ) {
+      await db.aviones.put({ matricula: reg.matricula, avion: reg.avion });
+    }
   });
 }
 

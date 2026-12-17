@@ -23,6 +23,8 @@ interface Mensaje {
 
 export function Ajustes({ db }: { db: BitacoraDB }) {
   const [mensaje, setMensaje] = useState<Mensaje | null>(null);
+  // Sube al importar o restaurar para que el catálogo se vuelva a leer de la base.
+  const [versionCatalogo, setVersionCatalogo] = useState(0);
 
   // Las exportaciones ignoran siempre el filtro por avión: llevan todos los registros (CA-36).
   async function exportarCsv() {
@@ -102,6 +104,7 @@ export function Ajustes({ db }: { db: BitacoraDB }) {
           `${r.omitidos} filas se han omitido por duplicadas (mismo tipo, fecha, matrícula y horas). No se ha modificado ningún registro.`,
         );
       }
+      setVersionCatalogo((v) => v + 1);
       setMensaje({
         clase: r.omitidos > 0 ? "aviso" : "ok",
         titulo: `CSV importado: ${r.anadidos} añadidos, ${r.omitidos} omitidos.`,
@@ -160,6 +163,7 @@ export function Ajustes({ db }: { db: BitacoraDB }) {
           `${r.omitidos} registros se han omitido porque ya existían (mismo identificador). No se ha modificado ninguno.`,
         );
       }
+      setVersionCatalogo((v) => v + 1);
       setMensaje({
         clase: r.omitidos > 0 ? "aviso" : "ok",
         titulo: `Copia restaurada: ${r.anadidos} añadidos, ${r.omitidos} omitidos.`,
@@ -187,7 +191,7 @@ export function Ajustes({ db }: { db: BitacoraDB }) {
         </p>
       </section>
 
-      <CatalogoAviones db={db} />
+      <CatalogoAviones key={versionCatalogo} db={db} />
 
       <section class="ajustes-grupo">
         <h2>Exportar</h2>

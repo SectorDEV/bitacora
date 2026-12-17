@@ -1,6 +1,8 @@
 // Copia de seguridad en JSON (SPEC 3.3 y 7.2 a 7.3): crear, validar y fusionar.
 // Todo puro: la fecha de hoy y la de exportación entran como parámetros.
 import { validarFormulario, type FormularioRegistro } from "./formulario";
+import { normalizarMatricula } from "./catalogo";
+import { horaAMinutos, minutosAHora } from "./tiempo";
 import { MAX_AERODROMO, TIPOS_VUELO } from "./tipos";
 import type { Mantenimiento, Registro, TipoVuelo, Vuelo } from "./tipos";
 
@@ -93,6 +95,34 @@ function comoFormulario(r: Registro): FormularioRegistro {
     aerodromoLlegada: r.tipo === "vuelo" ? (r.aerodromoLlegada ?? "") : "",
     observaciones: r.observaciones ?? "",
   };
+}
+
+/** "9:00" -> "09:00". Si no es una hora válida se deja tal cual y la validación la rechaza. */
+function normalizarHora(texto: string): string {
+  const m = horaAMinutos(texto.trim());
+  return m === null ? texto : minutosAHora(m);
+}
+
+/**
+ * Deja un registro restaurado como los que guarda la app: horas HH:mm, matrícula en
+ * mayúsculas y sin espacios, fecha sin espacios. Así el orden por texto y el filtro por
+ * matrícula funcionan igual con datos de una copia hecha a mano.
+ */
+function normalizarRegistro(r: Registro): Registro {
+  const comun = {
+    ...r,
+    fecha: r.fecha.trim(),
+    avion: r.avion.trim(),
+    matricula: normalizarMatricula(r.matricula),
+    horaInicio: normalizarHora(r.horaInicio),
+    horaFin: normalizarHora(r.horaFin),
+  };
+  if (r.tipo === "mantenimiento") return comun as Registro;
+  return {
+    ...comun,
+    horaDespegue: normalizarHora(r.horaDespegue),
+    horaAterrizaje: normalizarHora(r.horaAterrizaje),
+  } as Registro;
 }
 
 /** Lee un registro de un JSON desconocido: solo los campos conocidos, o los errores de forma. */
@@ -228,7 +258,10 @@ export function validarCopia(datos: unknown, hoy: string): ResultadoCopia {
       a.avion.trim() &&
       a.matricula.trim()
     ) {
-      aviones.push({ avion: a.avion, matricula: a.matricula });
+      aviones.push({
+        avion: a.avion.trim(),
+        matricula: normalizarMatricula(a.matricula),
+      });
     } else {
       errores.push(
         `Avión ${i + 1}: debe tener «avion» y «matricula» con texto.`,
@@ -240,6 +273,7 @@ export function validarCopia(datos: unknown, hoy: string): ResultadoCopia {
   d.registros.forEach((x: unknown, i: number) => {
     const etiqueta = `Registro ${i + 1}${esObjeto(x) && typeof x.id === "string" ? ` (${x.id})` : ""}`;
     const leido = leerRegistro(x);
+    if ("registro" in leido) leido.registro = normalizarRegistro(leido.registro);
     if ("errores" in leido) {
       for (const e of leido.errores) errores.push(`${etiqueta}: ${e}`);
       return;

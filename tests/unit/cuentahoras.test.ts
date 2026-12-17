@@ -19,7 +19,7 @@ describe("parsearCuentahoras", () => {
     expect(parsearCuentahoras(" 1,5 ")).toBe(15);
   });
   it("rechaza más de 1 decimal, negativos y basura", () => {
-    for (const x of ["1,25", "-1,0", "a", "", "1,", "1,2,3"]) {
+    for (const x of ["1,25", "1,50", ".5", ",5", "-1,0", "a", "", "1,", "1,2,3"]) {
       expect(parsearCuentahoras(x)).toBeNull();
     }
   });

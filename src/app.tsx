@@ -1,10 +1,10 @@
-// Marcador de posición de la iteración 0. Las pantallas reales llegan en las
-// iteraciones 5 a 9 (ver PLAN.md).
+import { BitacoraDB } from "./data/db";
+import { NuevoVuelo } from "./ui/pantallas/NuevoVuelo";
+
+// Una sola base para toda la app. Las demás pantallas (lista, totales...) llegan
+// en las iteraciones siguientes (ver PLAN.md).
+const db = new BitacoraDB();
+
 export function App() {
-  return (
-    <main>
-      <h1>Bitácora</h1>
-      <p>Registro de vuelos. Esqueleto de la aplicación.</p>
-    </main>
-  );
+  return <NuevoVuelo db={db} />;
 }

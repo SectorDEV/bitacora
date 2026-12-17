@@ -1,7 +1,9 @@
 // Validaciones (SPEC 5). Versión parcial de la iteración 1: solo las reglas que
 // impiden cálculos absurdos (E3, E4 y la parte de "negativo" de E6). La
 // iteración 3 añade el resto (E1, E2, E5, E7–E9, decimales de E6 y el aviso A1).
-import { horaAMinutos } from "./tiempo";
+import { decimasAMinutos } from "./cuentahoras";
+import { textoCuentahoras } from "./formato";
+import { formatearDuracion, horaAMinutos } from "./tiempo";
 import type { Registro } from "./tipos";
 
 export interface ErrorValidacion {
@@ -45,4 +47,21 @@ export function validar(reg: Registro): ErrorValidacion[] {
     errores.push({ codigo: "E6", campo: "consumidoL", mensaje: "Los litros no pueden ser negativos." });
   }
   return errores;
+}
+
+/** Umbral de A1: 6 minutos (= 0,1 h de cuentahoras), incluido. */
+export const UMBRAL_A1_MIN = 6;
+
+/**
+ * Aviso A1: el equivalente en minutos del cuentahoras difiere del tiempo de
+ * bloque en 6 minutos o más. Compara en minutos enteros y no bloquea el guardado.
+ */
+export function avisoA1(bloqueMin: number, cuentahorasDec: number): string | null {
+  const equivalente = decimasAMinutos(cuentahorasDec);
+  const diferencia = Math.abs(equivalente - bloqueMin);
+  if (diferencia < UMBRAL_A1_MIN) return null;
+  return (
+    `El cuentahoras marca ${textoCuentahoras(cuentahorasDec)} y el bloque ${formatearDuracion(bloqueMin)}: ` +
+    `difieren en ${diferencia} min. Revisa las lecturas.`
+  );
 }

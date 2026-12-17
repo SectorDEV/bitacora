@@ -1,0 +1,21 @@
+:root { --azul: #1d4ed8; --rojo: #b91c1c; --verde: #15803d; --borde: #cbd5e1; --fondo: #f8fafc; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.4 system-ui, sans-serif; background: var(--fondo); color: #0f172a; }
+main { max-width: 480px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 1.4rem; margin: 0 0 12px; }
+h2 { font-size: 1rem; margin: 0 0 8px; }
+.formulario { display: flex; flex-direction: column; gap: 12px; }
+.campo { display: flex; flex-direction: column; gap: 4px; }
+.etiqueta { font-weight: 600; font-size: .9rem; }
+input, select { width: 100%; padding: 10px; font: inherit; border: 1px solid var(--borde); border-radius: 8px; background: #fff; }
+.con-error input, .con-error select { border-color: var(--rojo); }
+.error { color: var(--rojo); font-size: .85rem; }
+.ayuda { color: #475569; font-size: .8rem; }
+.avisos { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px; padding: 8px 12px; }
+.avisos p { margin: 4px 0; }
+.calculo { background: #fff; border: 1px solid var(--borde); border-radius: 8px; padding: 12px; }
+.calculo dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0; }
+.calculo dt { color: #475569; }
+.calculo dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.ok { color: var(--verde); font-weight: 600; margin: 0; }
+.guardar { padding: 14px; font: inherit; font-weight: 700; color: #fff; background: var(--azul); border: 0; border-radius: 8px; }

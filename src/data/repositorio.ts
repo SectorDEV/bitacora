@@ -1,0 +1,37 @@
+// Operaciones de lectura y escritura sobre la base. Sin lógica de cálculo:
+// eso vive en src/domain/.
+import type { BitacoraDB, Avion } from "./db";
+import type { Registro, Vuelo } from "../domain/tipos";
+
+const CLAVE_ULTIMO_AVION = "ultimoAvion";
+
+/**
+ * Guarda un registro, añade su avión al catálogo si es nuevo (por matrícula) y
+ * recuerda el último avión usado. Todo en una sola transacción: o entra todo o nada.
+ */
+export async function guardarRegistro(db: BitacoraDB, reg: Registro): Promise<void> {
+  await db.transaction("rw", db.registros, db.aviones, db.meta, async () => {
+    await db.registros.put(reg);
+    await db.aviones.put({ matricula: reg.matricula, avion: reg.avion });
+    await db.meta.put({ clave: CLAVE_ULTIMO_AVION, valor: reg.matricula });
+  });
+}
+
+/** Catálogo de aviones, por matrícula. */
+export function listarAviones(db: BitacoraDB): Promise<Avion[]> {
+  return db.aviones.orderBy("matricula").toArray();
+}
+
+/** Último avión utilizado (el que se muestra por defecto), si sigue en el catálogo. */
+export async function ultimoAvion(db: BitacoraDB): Promise<Avion | undefined> {
+  const meta = await db.meta.get(CLAVE_ULTIMO_AVION);
+  return meta ? db.aviones.get(meta.valor) : undefined;
+}
+
+/** Vuelo más reciente de una matrícula (por fecha y luego hora de inicio). */
+export async function ultimoVuelo(db: BitacoraDB, matricula: string): Promise<Vuelo | undefined> {
+  const registros = await db.registros.where("matricula").equals(matricula).toArray();
+  const vuelos = registros.filter((r): r is Vuelo => r.tipo === "vuelo");
+  vuelos.sort((a, b) => (a.fecha + a.horaInicio).localeCompare(b.fecha + b.horaInicio));
+  return vuelos.at(-1);
+}

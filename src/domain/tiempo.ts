@@ -18,3 +18,10 @@ export function formatearDuracion(minutos: number): string {
   const m = abs % 60;
   return `${signo}${h}:${String(m).padStart(2, "0")}`;
 }
+
+/** Minutos desde las 00:00 -> hora de reloj "HH:mm" (la forma en que se guarda). */
+export function minutosAHora(minutos: number): string {
+  const h = Math.floor(minutos / 60);
+  const m = minutos % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}

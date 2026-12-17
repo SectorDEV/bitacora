@@ -15,6 +15,8 @@ Plan técnico de la versión 1. El **qué** está en [SPEC.md](SPEC.md); aquí e
 
 Motivo: cuatro pantallas, un filtro compartido y un formulario con cálculo en vivo se resuelven mejor con una interfaz reactiva. No se usa ninguna librería de gráficos (SPEC 6.4: sin recursos externos).
 
+Almacenamiento: **Dexie** (envoltorio de IndexedDB, decidido en la iteración 2 a petición del usuario) en lugar de IndexedDB directo.
+
 Herramientas de prueba: **Vitest** (unitarios), **fake-indexeddb** (almacenamiento) y **Playwright** (extremo a extremo).
 
 Versiones comprobadas el 2026-12-17 contra npm, con Node 24: Vite 8.4, `vite-plugin-pwa` 2.0, `@preact/preset-vite` 2.10, Preact 11.3, Vitest 5.1, TypeScript 7.0, Playwright 1.66, fake-indexeddb 6.2.
@@ -35,13 +37,14 @@ Bitacora/
 │  │  ├─ formato.ts        textos mostrados: "1,4 h (1:24)", "17,7 L/h", "—"
 │  │  ├─ totales.ts        agrupar por mes/año/total, aplicar filtro
 │  │  ├─ validacion.ts     errores E1–E9 y aviso A1
+│  │  ├─ formulario.ts     validación en vivo y cálculo del formulario "Nuevo vuelo"
 │  │  ├─ graficos.ts       series de datos de los 4 gráficos
 │  │  ├─ csv.ts            exportar y parsear (SPEC 7.1 y 7.4)
 │  │  └─ copia.ts          JSON: crear, validar y fusionar
-│  ├─ data/                IndexedDB
-│  │  ├─ db.ts  migraciones.ts  repositorio.ts
+│  ├─ data/                IndexedDB con Dexie
+│  │  ├─ db.ts (esquema y migraciones por versión)  repositorio.ts
 │  ├─ ui/
-│  │  ├─ pantallas/        Vuelos, Formulario, Totales, Graficos, Ajustes
+│  │  ├─ pantallas/        NuevoVuelo (hecha), Vuelos, Totales, Graficos, Ajustes
 │  │  ├─ componentes/      FiltroAvion, Tarjeta, Grafico SVG...
 │  │  └─ estado.ts         filtro global y año elegido
 │  ├─ main.tsx  app.tsx
@@ -59,7 +62,7 @@ Bitacora/
   - `registros`: clave `id`, con índices por `fecha` y `matricula`.
   - `aviones`: clave `matricula`.
   - `meta`: pares clave y valor (por ejemplo, el último avión usado).
-- **Migraciones**: lista ordenada `migraciones[n]`. En `onupgradeneeded` se ejecutan las que faltan, desde la versión guardada hasta la actual.
+- **Migraciones**: con Dexie, cada cambio de forma añade `db.version(n).stores(...).upgrade(...)` sin tocar las versiones anteriores; Dexie ejecuta las que faltan, desde la versión guardada hasta la actual.
   - **Cualquier** cambio en el modelo de datos sube la versión del esquema y lleva su migración, también al añadir un campo opcional. En ese caso la migración puede limitarse a rellenar el valor por defecto en los registros existentes.
   - La migración se ejecuta dentro de la transacción de `onupgradeneeded`.
   - Las migraciones son **síncronas**: dentro de `onupgradeneeded` la transacción se cierra si se espera a promesas ajenas a IndexedDB.
@@ -105,6 +108,7 @@ Estado: `[ ]` pendiente, `[x]` terminada.
 | 0 | [x] | Esqueleto: Vite, TypeScript, Preact, Vitest, Playwright, manifiesto y service worker | `npm test` pasa con un test trivial y `npm run build` genera la PWA |
 | 1 | [x] | Dominio: tiempo, cuentahoras y cálculos por registro | CA-01, CA-02 y CA-12 pasan como unitarios |
 | 2 | [x] | Dominio: totales y filtro | CA-03, CA-13, CA-14 y la lógica de CA-24 |
+| 2b | [x] | Base con Dexie (esquema 1) y pantalla "Nuevo vuelo" con validación y cálculo en vivo (adelantada a petición del usuario; incluye A1 y E1–E8 del formulario) | Guardar un vuelo persiste y se propone el cuentahoras de inicio |
 | 3 | [ ] | Dominio: validaciones y avisos | CA-04 a CA-09, CA-07 y los límites de CA-23 |
 | 4 | [ ] | Almacenamiento: IndexedDB, esquema 1, catálogo y migraciones | CA-11 y CA-17 a nivel de datos, y test de migración |
 | 5 | [ ] | Lista y formulario con cálculo en vivo | El test E2E del alta de un vuelo pasa |

@@ -7,7 +7,7 @@ h2 { font-size: 1rem; margin: 0 0 8px; }
 .formulario { display: flex; flex-direction: column; gap: 12px; }
 .campo { display: flex; flex-direction: column; gap: 4px; }
 .etiqueta { font-weight: 600; font-size: .9rem; }
-input, select, textarea { width: 100%; padding: 10px; font: inherit; border: 1px solid var(--borde); border-radius: 8px; background: #fff; }
+input, select, textarea { width: 100%; min-height: 44px; padding: 10px; font: inherit; border: 1px solid var(--borde); border-radius: 8px; background: #fff; }
 .con-error input, .con-error select, .con-error textarea { border-color: var(--rojo); }
 .error { color: var(--rojo); font-size: .85rem; }
 .ayuda { color: #475569; font-size: .8rem; }
@@ -19,12 +19,12 @@ input, select, textarea { width: 100%; padding: 10px; font: inherit; border: 1px
 .calculo dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 .ok { color: var(--verde); font-weight: 600; margin: 0; }
 .guardar { padding: 14px; font: inherit; font-weight: 700; color: #fff; background: var(--azul); border: 0; border-radius: 8px; }
-.volver { align-self: flex-start; padding: 6px 0; font: inherit; color: var(--azul); background: none; border: 0; }
+.volver { align-self: flex-start; min-height: 44px; padding: 10px 12px 10px 0; font: inherit; color: var(--azul); background: none; border: 0; }
 .borrar { padding: 12px; font: inherit; color: var(--rojo); background: #fff; border: 1px solid var(--rojo); border-radius: 8px; }
 .confirmacion { background: #fee2e2; border: 1px solid var(--rojo); border-radius: 8px; padding: 12px; }
 .confirmacion p { margin: 0 0 8px; font-weight: 600; }
 .botones { display: flex; gap: 8px; }
-.botones button { flex: 1; padding: 12px; font: inherit; border: 1px solid var(--borde); border-radius: 8px; background: #fff; }
+.botones button { flex: 1; min-height: 44px; padding: 12px; font: inherit; border: 1px solid var(--borde); border-radius: 8px; background: #fff; }
 .botones .peligro { color: #fff; background: var(--rojo); border-color: var(--rojo); }
 .vacio { text-align: center; padding: 32px 8px; color: #475569; }
 .lista { list-style: none; margin: 0; padding: 0 0 88px; display: flex; flex-direction: column; gap: 8px; }
@@ -41,7 +41,7 @@ input, select, textarea { width: 100%; padding: 10px; font: inherit; border: 1px
 .nav button.activa { color: var(--azul); font-weight: 700; box-shadow: inset 0 3px 0 var(--azul); }
 .flotante { bottom: 72px; }
 .segmentos { display: flex; margin: 8px 0 12px; border: 1px solid var(--borde); border-radius: 8px; overflow: hidden; background: #fff; }
-.segmentos button { flex: 1; padding: 10px; font: inherit; background: none; border: 0; }
+.segmentos button { flex: 1; min-height: 44px; padding: 10px; font: inherit; background: none; border: 0; }
 .segmentos button.activa { color: #fff; background: var(--azul); font-weight: 700; }
 .selector-periodo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .selector-periodo strong { display: block; }
@@ -79,21 +79,21 @@ input, select, textarea { width: 100%; padding: 10px; font: inherit; border: 1px
 .nav button { font-size: .95rem; }
 .leyenda .punto { fill: var(--azul); }
 .leyenda .punto.mant { fill: #f59e0b; }
-.aviso-pwa { position: fixed; z-index: 10; top: calc(8px + env(safe-area-inset-top)); left: 8px; right: 8px; max-width: 464px; margin: 0 auto; padding: 4px 12px 12px; background: #eff6ff; border: 1px solid #93c5fd; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+.aviso-pwa { position: fixed; z-index: 10; bottom: calc(72px + env(safe-area-inset-bottom)); left: 8px; right: 8px; max-width: 464px; margin: 0 auto; padding: 4px 12px 12px; background: #eff6ff; border: 1px solid #93c5fd; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
 .aviso-pwa p { margin: 8px 0; }
 .aviso-pwa .botones button { padding: 10px; font: inherit; }
 .aviso-pwa .botones .primario { color: #fff; background: var(--azul); border-color: var(--azul); font-weight: 700; }
 .lista-catalogo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .lista-catalogo li { background: #fff; border: 1px solid var(--borde); border-radius: 8px; padding: 10px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .lista-catalogo li > form, .lista-catalogo li > .confirmacion { flex-basis: 100%; }
-.avion-acciones { display: flex; gap: 6px; }
-.avion-acciones button { padding: 8px 12px; font: inherit; background: #fff; border: 1px solid var(--borde); border-radius: 8px; }
+.avion-acciones { display: flex; gap: 10px; }
+.avion-acciones button { min-height: 44px; min-width: 44px; padding: 8px 14px; font: inherit; background: #fff; border: 1px solid var(--borde); border-radius: 8px; }
 .avion-acciones .peligro-suave { color: var(--rojo); border-color: var(--rojo); }
 .nuevo-avion { background: #fff; border: 1px solid var(--borde); border-radius: 8px; padding: 12px; }
 .nuevo-avion h3 { margin: 0; font-size: 1rem; }
 .botones .primario { color: #fff; background: var(--azul); border-color: var(--azul); font-weight: 700; }
 .detalles { background: #fff; border: 1px solid var(--borde); border-radius: 8px; padding: 0 12px; }
-.detalles summary { padding: 12px 0; font-weight: 600; cursor: pointer; }
+.detalles summary { min-height: 44px; padding: 12px 0; font-weight: 600; cursor: pointer; }
 .detalles[open] summary { border-bottom: 1px solid var(--borde); margin-bottom: 12px; }
 .detalles .formulario { padding-bottom: 12px; }
 .fila-ruta { color: #475569; font-size: .85rem; }

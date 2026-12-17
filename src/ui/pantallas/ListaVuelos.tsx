@@ -63,14 +63,16 @@ export function ListaVuelos({ db, alNuevo, alEditar, filtro, alCambiarFiltro }: 
                   </span>
                 )}
                 <span class="fila-datos">
-                  <span>
-                    <small>Vuelo</small> {f.vuelo}
-                  </span>
+                  {f.tipo === "vuelo" && (
+                    <span>
+                      <small>Vuelo</small> {f.vuelo}
+                    </span>
+                  )}
                   <span>
                     <small>Bloque</small> {f.bloque}
                   </span>
                   <span>
-                    <small>Consumido</small> {f.consumido}
+                    <small>Consumo</small> {f.consumo}
                   </span>
                 </span>
               </button>

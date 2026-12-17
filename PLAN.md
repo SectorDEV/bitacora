@@ -158,3 +158,7 @@ Tres revisores (cálculos, cumplimiento del SPEC y prueba en móvil) repasaron t
 - [ ] Esta tabla de iteraciones está desactualizada: las iteraciones 3 a 6 figuran `[ ]` aunque su contenido está hecho, y la sección 2 menciona `ui/estado.ts` y una migración v1 a v2 con test que no existe (solo hay esquema 1).
 - Nota (sin acción): el botón "Nuevo" es un "+" flotante, como se pidió; el SPEC dice "Nuevo". El CSV se exporta en orden cronológico ascendente, que el SPEC no fija.
 
+
+### Resuelto de la revisión completa (2026-12-17)
+
+Alta y medios corregidos: almacenamiento persistente (`main.tsx`), consumo L/h en la lista, editar sin reescribir catálogo ni último avión, restaurar JSON normaliza horas/matrícula/fecha, topes (999.999,9 h y 9.999,9 L), Atrás del móvil y «Volver» con confirmación si hay cambios, aviso sin conexión abajo, objetivos táctiles de 44 px (en los gráficos de línea la zona es la columna entera; en 30 puntos no cabe más), catálogo refrescado tras importar o restaurar, y pruebas E2E de navegación y borrado (CA-16). Pendiente de lo medio: filtro compartido entre pantallas (CA-24), gráficos sin conexión (CA-29), 360 px (CA-22), importar/restaurar en pantalla.

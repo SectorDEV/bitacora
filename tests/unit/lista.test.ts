@@ -37,17 +37,17 @@ describe("ordenarRecientes", () => {
 });
 
 describe("filaLista", () => {
-  it("ejemplo 1: fecha, vuelo, bloque y litros consumidos", () => {
+  it("ejemplo 1: fecha, vuelo, bloque y consumo horario", () => {
     expect(filaLista(ej1)).toEqual({
       id: "1", tipo: "vuelo", fecha: "14/03/2026", matricula: "EC-ABC",
-      vuelo: "1:15", bloque: "1:35", consumido: "28,0 L", detalle: "",
+      vuelo: "1:15", bloque: "1:35", consumo: "17,7 L/h", detalle: "",
     });
   });
   it("ejemplo 2: el mantenimiento no tiene tiempo de vuelo (—)", () => {
-    expect(filaLista(ej2)).toMatchObject({ tipo: "mantenimiento", vuelo: "—", bloque: "0:25", consumido: "6,0 L" });
+    expect(filaLista(ej2)).toMatchObject({ tipo: "mantenimiento", vuelo: "—", bloque: "0:25", consumo: "14,4 L/h" });
   });
-  it("litros con decimales", () => {
-    expect(filaLista({ ...ej1, consumidoL: 28.3 }).consumido).toBe("28,3 L");
+  it("bloque 0: consumo —", () => {
+    expect(filaLista({ ...ej1, horaFin: ej1.horaInicio }).consumo).toBe("—");
   });
 });
 

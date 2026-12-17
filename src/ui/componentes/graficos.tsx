@@ -177,10 +177,11 @@ export function GraficoLinea({
                 r={sel === i ? 6 : 4}
                 class="punto"
               />
-              <circle
-                cx={x(i)}
-                cy={yDe(v, max)}
-                r={14}
+              <rect
+                x={x(i) - paso / 2}
+                y={M.arr}
+                width={paso}
+                height={ALTO + M.abajo}
                 class="zona"
                 role="button"
                 tabIndex={0}
@@ -262,10 +263,11 @@ export function GraficoPuntos({
                 class="punto mant"
               />
             )}
-            <circle
-              cx={x(i)}
-              cy={yDe(p.valor, max)}
-              r={11}
+            <rect
+              x={x(i) - ANCHO / puntos.length / 2}
+              y={M.arr}
+              width={ANCHO / puntos.length}
+              height={ALTO + M.abajo}
               class="zona"
               role="button"
               tabIndex={0}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { BitacoraDB, Avion } from "../../data/db";
 import {
   borrarRegistro,
@@ -51,6 +51,46 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
   const [inicioManual, setInicioManual] = useState(editando);
   const [confirmandoBorrado, setConfirmandoBorrado] = useState(false);
   const [fallo, setFallo] = useState("");
+  const [confirmandoSalida, setConfirmandoSalida] = useState(false);
+
+  // Atrás del móvil y "← Volver": si hay algo escrito sin guardar, se pregunta antes de descartarlo.
+  // Al abrir el formulario se añade una entrada al historial, así Atrás vuelve a la lista en vez
+  // de salir de la app.
+  const hayCambios = tocados.size > 0;
+  const hayCambiosRef = useRef(false);
+  hayCambiosRef.current = hayCambios;
+  const alTerminarRef = useRef(alTerminar);
+  alTerminarRef.current = alTerminar;
+  const escuchando = useRef(true);
+
+  useEffect(() => {
+    history.pushState({ bitacora: "editor" }, "");
+    const alRetroceder = () => {
+      if (!escuchando.current) return;
+      if (hayCambiosRef.current) {
+        history.pushState({ bitacora: "editor" }, ""); // nos quedamos aquí y preguntamos
+        setConfirmandoSalida(true);
+      } else {
+        escuchando.current = false;
+        alTerminarRef.current();
+      }
+    };
+    window.addEventListener("popstate", alRetroceder);
+    return () => window.removeEventListener("popstate", alRetroceder);
+  }, []);
+
+  /** Sale del formulario por la interfaz (guardar, borrar, volver): deshace la entrada del historial. */
+  function cerrar() {
+    if (escuchando.current) {
+      escuchando.current = false;
+      if (history.state?.bitacora === "editor") history.back();
+    }
+    alTerminar();
+  }
+  function pedirSalir() {
+    if (hayCambios) setConfirmandoSalida(true);
+    else cerrar();
+  }
   // "Detalles (opcional)" va plegado por defecto; se abre solo si el registro ya tiene alguno.
   const [detallesAbiertos, setDetallesAbiertos] = useState(
     () =>
@@ -146,7 +186,7 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
         original?.creadoEn,
       );
       await guardarRegistro(db, registro, original);
-      alTerminar();
+      cerrar();
     } catch {
       setFallo("No se ha podido guardar. Inténtalo de nuevo.");
     }
@@ -156,7 +196,7 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
     if (!original) return;
     try {
       await borrarRegistro(db, original.id);
-      alTerminar();
+      cerrar();
     } catch {
       setFallo("No se ha podido borrar. Inténtalo de nuevo.");
     }
@@ -187,9 +227,26 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
 
   return (
     <main>
-      <button type="button" class="volver" onClick={alTerminar}>
+      <button type="button" class="volver" onClick={pedirSalir}>
         ← Volver
       </button>
+      {confirmandoSalida && (
+        <section
+          class="confirmacion"
+          role="alertdialog"
+          aria-label="Confirmar salida"
+        >
+          <p>Tienes cambios sin guardar. ¿Salir y descartarlos?</p>
+          <div class="botones">
+            <button type="button" onClick={() => setConfirmandoSalida(false)}>
+              Seguir editando
+            </button>
+            <button type="button" class="peligro" onClick={cerrar}>
+              Salir sin guardar
+            </button>
+          </div>
+        </section>
+      )}
       <h1>{`${editando ? "Editar" : "Nuevo"} ${nombre}`}</h1>
       <form class="formulario" onSubmit={guardar} noValidate>
         <div class="segmentos" role="group" aria-label="Tipo de registro">

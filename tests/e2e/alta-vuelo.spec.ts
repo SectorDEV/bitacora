@@ -76,7 +76,7 @@ test("registrar un vuelo en un móvil de 390x844, verlo en la lista y en los tot
   await expect(fila).toContainText("EC-ABC"); // la matrícula se guarda en mayúsculas
   await expect(fila).toContainText("1:15");
   await expect(fila).toContainText("1:35");
-  await expect(fila).toContainText("28,0 L");
+  await expect(fila).toContainText("17,7 L/h");
 
   // 5. Totales de marzo de 2026: se retrocede desde el mes actual
   await page

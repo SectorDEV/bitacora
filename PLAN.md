@@ -59,8 +59,8 @@ Bitacora/
   - `aviones`: clave `matricula`.
   - `meta`: pares clave y valor (por ejemplo, el último avión usado).
 - **Migraciones**: lista ordenada `migraciones[n]`. En `onupgradeneeded` se ejecutan las que faltan, desde la versión guardada hasta la actual.
-  - Añadir un campo **opcional** no requiere migración: el código lee con un valor por defecto.
-  - Cambiar la forma de los datos sube la versión y migra dentro de esa misma transacción.
+  - **Cualquier** cambio en el modelo de datos sube la versión del esquema y lleva su migración, también al añadir un campo opcional. En ese caso la migración puede limitarse a rellenar el valor por defecto en los registros existentes.
+  - La migración se ejecuta dentro de la transacción de `onupgradeneeded`.
   - Las migraciones son **síncronas**: dentro de `onupgradeneeded` la transacción se cierra si se espera a promesas ajenas a IndexedDB.
 - **Formato de guardado**: como en el SPEC (`"10:00"`, `1234.5`, `28.0`), para que JSON y CSV sean legibles. Una única función convierte a **minutos y décimas enteras** al entrar en `domain` (con `Math.round`) y de vuelta al guardar.
 - **Copia JSON**: su campo `version` sigue la misma numeración. Restaurar una copia antigua pasa por `migrarCopia()`, una función pura que reutiliza los pasos de migración.

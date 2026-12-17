@@ -1,11 +1,12 @@
-export type Pestana = "lista" | "totales";
+export type Pestana = "lista" | "totales" | "ajustes";
 
 const PESTANAS: { id: Pestana; texto: string }[] = [
   { id: "lista", texto: "Vuelos" },
   { id: "totales", texto: "Totales" },
+  { id: "ajustes", texto: "Ajustes" },
 ];
 
-/** Navegación inferior. Gráficos y Ajustes se añadirán en sus iteraciones. */
+/** Navegación inferior. Gráficos se añadirá en sus iteraciones. */
 export function NavInferior({ activa, alCambiar }: { activa: Pestana; alCambiar: (p: Pestana) => void }) {
   return (
     <nav class="nav" aria-label="Secciones">

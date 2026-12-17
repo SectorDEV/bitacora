@@ -41,12 +41,12 @@ Bitacora/
 │  │  ├─ periodos.ts       desplazar mes y texto "marzo de 2026"
 │  │  ├─ lista.ts          orden (más reciente primero) y datos de cada fila
 │  │  ├─ graficos.ts       series de datos de los 4 gráficos
-│  │  ├─ csv.ts            exportar y parsear (SPEC 7.1 y 7.4)
+│  │  ├─ csv.ts            exportar (hecho, SPEC 7.1); parsear llega en la iteración 9 (SPEC 7.4)
 │  │  └─ copia.ts          JSON: crear, validar y fusionar
 │  ├─ data/                IndexedDB con Dexie
 │  │  ├─ db.ts (esquema y migraciones por versión)  repositorio.ts
 │  ├─ ui/
-│  │  ├─ pantallas/        Vuelos (hecha), EditorRegistro (vuelo y mantenimiento, hecha), Totales (hecha), Graficos, Ajustes
+│  │  ├─ pantallas/        Vuelos (hecha), EditorRegistro (vuelo y mantenimiento, hecha), Totales (hecha), Ajustes (exportar y restaurar, hecha), Graficos, Ajustes
 │  │  ├─ componentes/      FiltroAvion, Tarjeta, Grafico SVG...
 │  │  └─ estado.ts         filtro global y año elegido
 │  ├─ main.tsx  app.tsx
@@ -120,7 +120,7 @@ Estado: `[ ]` pendiente, `[x]` terminada.
 | 5 | [ ] | Lista y formulario con cálculo en vivo | El test E2E del alta de un vuelo pasa |
 | 6 | [ ] | Totales y filtro global | CA-15 y CA-24 en pantalla |
 | 7 | [ ] | Gráficos | CA-25 a CA-29 |
-| 8 | [ ] | Exportar CSV, copia JSON y restaurar | CA-18 a CA-21 y CA-36 |
+| 8 | [x] | Exportar CSV, copia JSON y restaurar | CA-18 a CA-21 y CA-36 |
 | 9 | [ ] | Importar CSV | CA-30 a CA-35 |
 | 10 | [ ] | Pulido PWA: offline, instalación y 360 px | CA-10 y CA-22 |
 

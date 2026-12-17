@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bloqueMin, consumoLh, cuentahorasDec, vueloMin } from "../../src/domain/calculos";
-import { decimasAMinutos, formatearCuentahoras } from "../../src/domain/cuentahoras";
+import { textoConsumo, textoCuentahoras, textoDuracion } from "../../src/domain/formato";
 import { formatearDuracion } from "../../src/domain/tiempo";
 import type { Mantenimiento, Vuelo } from "../../src/domain/tipos";
 
@@ -39,13 +39,25 @@ const mant: Mantenimiento = {
   consumidoL: 6,
 };
 
-/** Cómo lo mostraría el formulario: cuentahoras "1,4 h (1:24)". */
-function cuentahorasTexto(r: Vuelo | Mantenimiento): string {
-  const d = cuentahorasDec(r);
-  return `${formatearCuentahoras(d)} h (${formatearDuracion(decimasAMinutos(d))})`;
+/** Los cuatro textos que muestra el formulario, tal como los fija el SPEC. */
+function textos(r: Vuelo | Mantenimiento) {
+  return {
+    bloque: textoDuracion(bloqueMin(r)),
+    vuelo: textoDuracion(vueloMin(r)),
+    cuentahoras: textoCuentahoras(cuentahorasDec(r)),
+    consumo: textoConsumo(consumoLh(r)),
+  };
 }
 
 describe("CA-01: ejemplo 1 (vuelo)", () => {
+  it("textos mostrados", () => {
+    expect(textos(vuelo)).toEqual({
+      bloque: "1:35",
+      vuelo: "1:15",
+      cuentahoras: "1,4 h (1:24)",
+      consumo: "17,7 L/h",
+    });
+  });
   it("bloque 1:35", () => {
     expect(bloqueMin(vuelo)).toBe(95);
     expect(formatearDuracion(bloqueMin(vuelo)!)).toBe("1:35");
@@ -56,7 +68,7 @@ describe("CA-01: ejemplo 1 (vuelo)", () => {
   });
   it("cuentahoras 1,4 h (1:24)", () => {
     expect(cuentahorasDec(vuelo)).toBe(14);
-    expect(cuentahorasTexto(vuelo)).toBe("1,4 h (1:24)");
+    expect(textos(vuelo).cuentahoras).toBe("1,4 h (1:24)");
   });
   it("consumo 17,7 L/h", () => {
     expect(consumoLh(vuelo)).toBe(17.7);
@@ -64,6 +76,14 @@ describe("CA-01: ejemplo 1 (vuelo)", () => {
 });
 
 describe("CA-02: ejemplo 2 (mantenimiento)", () => {
+  it("textos mostrados", () => {
+    expect(textos(mant)).toEqual({
+      bloque: "0:25",
+      vuelo: "—",
+      cuentahoras: "0,4 h (0:24)",
+      consumo: "14,4 L/h",
+    });
+  });
   it("bloque 0:25", () => {
     expect(formatearDuracion(bloqueMin(mant)!)).toBe("0:25");
   });
@@ -71,7 +91,7 @@ describe("CA-02: ejemplo 2 (mantenimiento)", () => {
     expect(vueloMin(mant)).toBeNull();
   });
   it("cuentahoras 0,4 h (0:24)", () => {
-    expect(cuentahorasTexto(mant)).toBe("0,4 h (0:24)");
+    expect(textos(mant).cuentahoras).toBe("0,4 h (0:24)");
   });
   it("consumo 14,4 L/h", () => {
     expect(consumoLh(mant)).toBe(14.4);
@@ -79,7 +99,8 @@ describe("CA-02: ejemplo 2 (mantenimiento)", () => {
 });
 
 describe("CA-12: bloque 0", () => {
-  it("el consumo es null y no hay error", () => {
+  it("el consumo se muestra como — y no hay error", () => {
+    expect(textoConsumo(consumoLh({ ...mant, horaFin: "09:00" }))).toBe("—");
     const cero: Mantenimiento = { ...mant, horaInicio: "09:00", horaFin: "09:00" };
     expect(bloqueMin(cero)).toBe(0);
     expect(() => consumoLh(cero)).not.toThrow();

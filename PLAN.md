@@ -32,6 +32,7 @@ Bitacora/
 │  │  ├─ tiempo.ts         "HH:mm" ↔ minutos, minutos → "h:mm"
 │  │  ├─ cuentahoras.ts    décimas enteras ↔ texto, equivalente h:mm
 │  │  ├─ calculos.ts       bloque, vuelo, cuentahoras y consumo por registro
+│  │  ├─ formato.ts        textos mostrados: "1,4 h (1:24)", "17,7 L/h", "—"
 │  │  ├─ totales.ts        agrupar por mes/año/total, aplicar filtro
 │  │  ├─ validacion.ts     errores E1–E9 y aviso A1
 │  │  ├─ graficos.ts       series de datos de los 4 gráficos

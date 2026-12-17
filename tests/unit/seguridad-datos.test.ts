@@ -4,9 +4,12 @@ import { BitacoraDB } from "../../src/data/db";
 import {
   anadirAvion,
   borrarAvion,
+  campoBase,
+  guardarCampoBase,
   guardarRegistro,
   listarAviones,
   reemplazarAvion,
+  restaurarCopia,
   ultimoAvion,
 } from "../../src/data/repositorio";
 import {
@@ -14,7 +17,7 @@ import {
   MAX_LITROS_DEC,
   parsearConTope,
 } from "../../src/domain/cuentahoras";
-import { validarCopia } from "../../src/domain/copia";
+import { crearCopia, validarCopia } from "../../src/domain/copia";
 import {
   formularioDesdeRegistro,
   validarFormulario,
@@ -172,5 +175,48 @@ describe("editar un registro no reescribe el catálogo", () => {
     expect(aviones.find((a) => a.matricula === "EC-OLD")?.avion).toBe(
       "Modelo del catálogo",
     );
+  });
+});
+
+describe("la copia JSON incluye el campo base", () => {
+  let n = 0;
+  let db: BitacoraDB;
+  beforeEach(() => {
+    db = new BitacoraDB(`cb-${n++}`);
+  });
+  const conBase = (campoBase: unknown) => ({
+    app: "bitacora",
+    version: 1,
+    exportadoEn: "",
+    aviones: [],
+    registros: [],
+    campoBase,
+  });
+
+  it("crearCopia lo lleva si existe y no añade la clave si no", () => {
+    expect(crearCopia([], [], "x", "LECU").campoBase).toBe("LECU");
+    expect("campoBase" in crearCopia([], [], "x")).toBe(false);
+  });
+
+  it("una copia antigua sin campo base sigue siendo válida", () => {
+    const r = validarCopia({ app: "bitacora", version: 1, exportadoEn: "", aviones: [], registros: [] }, HOY);
+    expect(r.ok).toBe(true);
+  });
+
+  it("se normaliza al validar y se rechaza si no es texto o es demasiado largo", () => {
+    const ok = validarCopia(conBase(" lecu "), HOY);
+    expect(ok.ok && ok.copia.campoBase).toBe("LECU");
+    expect(validarCopia(conBase(5), HOY).ok).toBe(false);
+    expect(validarCopia(conBase("X".repeat(41)), HOY).ok).toBe(false);
+  });
+
+  it("restaurar lo adopta si no hay uno propio, y nunca pisa el existente", async () => {
+    const copia = { app: "bitacora" as const, version: 1, exportadoEn: "", aviones: [], registros: [], campoBase: "LECU" };
+    expect((await restaurarCopia(db, copia)).campoBaseAdoptado).toBe(true);
+    expect(await campoBase(db)).toBe("LECU");
+
+    await guardarCampoBase(db, "LEVS");
+    expect((await restaurarCopia(db, { ...copia, campoBase: "LEZL" })).campoBaseAdoptado).toBe(false);
+    expect(await campoBase(db)).toBe("LEVS");
   });
 });

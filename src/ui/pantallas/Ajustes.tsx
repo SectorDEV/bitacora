@@ -1,6 +1,7 @@
 import { useState } from "preact/hooks";
 import type { BitacoraDB } from "../../data/db";
 import {
+  campoBase,
   importarFilas,
   leerTodo,
   restaurarCopia,
@@ -44,7 +45,7 @@ export function Ajustes({ db }: { db: BitacoraDB }) {
 
   async function crearCopiaJson() {
     const { registros, aviones } = await leerTodo(db);
-    const copia = crearCopia(registros, aviones, new Date().toISOString());
+    const copia = crearCopia(registros, aviones, new Date().toISOString(), await campoBase(db));
     descargar(
       `bitacora-copia-${hoyLocal()}.json`,
       JSON.stringify(copia, null, 2),
@@ -159,6 +160,8 @@ export function Ajustes({ db }: { db: BitacoraDB }) {
       const detalles: string[] = [];
       if (r.avionesNuevos > 0)
         detalles.push(`Aviones nuevos en el catálogo: ${r.avionesNuevos}.`);
+      if (r.campoBaseAdoptado)
+        detalles.push(`Campo base recuperado: ${resultado.copia.campoBase}.`);
       if (r.omitidos > 0) {
         detalles.push(
           `${r.omitidos} registros se han omitido porque ya existían (mismo identificador). No se ha modificado ninguno.`,
@@ -192,7 +195,7 @@ export function Ajustes({ db }: { db: BitacoraDB }) {
         </p>
       </section>
 
-      <CampoBase db={db} />
+      <CampoBase key={versionCatalogo} db={db} />
 
       <CatalogoAviones key={versionCatalogo} db={db} />
 

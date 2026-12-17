@@ -109,15 +109,21 @@ export interface ResumenRestauracion {
   avionesNuevos: number;
 }
 
+export interface ResumenCopia extends ResumenRestauracion {
+  /** El campo base de la copia se ha adoptado (aquí no había uno propio). */
+  campoBaseAdoptado: boolean;
+}
+
 /**
  * Aplica una copia ya validada: añade los registros con id nuevo, omite los existentes y
- * añade al catálogo los aviones nuevos. Una sola transacción: o entra todo o nada.
+ * añade al catálogo los aviones nuevos. El campo base de la copia solo se adopta si aquí no hay
+ * uno (nunca se pisa el existente). Una sola transacción: o entra todo o nada.
  */
 export function restaurarCopia(
   db: BitacoraDB,
   copia: CopiaJson,
-): Promise<ResumenRestauracion> {
-  return db.transaction("rw", db.registros, db.aviones, async () => {
+): Promise<ResumenCopia> {
+  return db.transaction("rw", db.registros, db.aviones, db.meta, async () => {
     const ids = new Set(
       (await db.registros.toCollection().primaryKeys()) as string[],
     );
@@ -131,10 +137,16 @@ export function restaurarCopia(
     );
     await db.registros.bulkAdd(nuevos);
     await db.aviones.bulkAdd(avionesNuevos);
+    let campoBaseAdoptado = false;
+    if (copia.campoBase && !(await db.meta.get(CLAVE_CAMPO_BASE))) {
+      await db.meta.put({ clave: CLAVE_CAMPO_BASE, valor: copia.campoBase });
+      campoBaseAdoptado = true;
+    }
     return {
       anadidos: nuevos.length,
       omitidos,
       avionesNuevos: avionesNuevos.length,
+      campoBaseAdoptado,
     };
   });
 }

@@ -1,7 +1,7 @@
 // Copia de seguridad en JSON (SPEC 3.3 y 7.2 a 7.3): crear, validar y fusionar.
 // Todo puro: la fecha de hoy y la de exportación entran como parámetros.
 import { validarFormulario, type FormularioRegistro } from "./formulario";
-import { normalizarMatricula } from "./catalogo";
+import { normalizarCampoBase, normalizarMatricula } from "./catalogo";
 import { horaAMinutos, minutosAHora } from "./tiempo";
 import { MAX_AERODROMO, TIPOS_VUELO } from "./tipos";
 import type { Mantenimiento, Registro, TipoVuelo, Vuelo } from "./tipos";
@@ -22,12 +22,15 @@ export interface CopiaJson {
   exportadoEn: string;
   aviones: AvionCatalogo[];
   registros: Registro[];
+  /** Campo base de Ajustes. Opcional: las copias anteriores no lo llevan (la versión sigue siendo 1). */
+  campoBase?: string;
 }
 
 export function crearCopia(
   registros: Registro[],
   aviones: AvionCatalogo[],
   exportadoEn: string,
+  campoBase = "",
 ): CopiaJson {
   return {
     app: "bitacora",
@@ -35,6 +38,7 @@ export function crearCopia(
     exportadoEn,
     aviones,
     registros,
+    ...(campoBase ? { campoBase } : {}),
   };
 }
 
@@ -249,6 +253,13 @@ export function validarCopia(datos: unknown, hoy: string): ResultadoCopia {
   }
 
   const errores: string[] = [];
+  let campoBase = "";
+  if (d.campoBase !== undefined && d.campoBase !== null) {
+    const base = typeof d.campoBase === "string" ? normalizarCampoBase(d.campoBase) : null;
+    if (base === null) errores.push("campoBase: debe ser texto");
+    else if (!base.ok) errores.push(`campoBase: ${base.error}`);
+    else campoBase = base.valor;
+  }
   const aviones: AvionCatalogo[] = [];
   d.aviones.forEach((a: unknown, i: number) => {
     if (
@@ -296,6 +307,7 @@ export function validarCopia(datos: unknown, hoy: string): ResultadoCopia {
       exportadoEn: String(d.exportadoEn ?? ""),
       aviones,
       registros,
+      ...(campoBase ? { campoBase } : {}),
     },
   };
 }

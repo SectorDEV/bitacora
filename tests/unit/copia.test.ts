@@ -275,7 +275,7 @@ describe("CA-19: exportar, borrar todo y restaurar deja los registros idénticos
     if (!validada.ok) return;
     const resumen = await restaurarCopia(db, validada.copia);
 
-    expect(resumen).toEqual({ anadidos: 3, omitidos: 0, avionesNuevos: 2 });
+    expect(resumen).toEqual({ anadidos: 3, omitidos: 0, avionesNuevos: 2, campoBaseAdoptado: false });
     const despues = await leerTodo(db);
     expect(ordenados(despues.registros)).toEqual(ordenados(antes.registros)); // mismos datos, mismos id y marcas de tiempo
     expect(despues.aviones.map((a) => a.matricula).sort()).toEqual([
@@ -300,12 +300,12 @@ describe("CA-20: restaurar dos veces el mismo archivo", () => {
     expect(await restaurarCopia(db, v.copia)).toEqual({
       anadidos: 3,
       omitidos: 0,
-      avionesNuevos: 2,
+      avionesNuevos: 2, campoBaseAdoptado: false,
     });
     expect(await restaurarCopia(db, v.copia)).toEqual({
       anadidos: 0,
       omitidos: 3,
-      avionesNuevos: 0,
+      avionesNuevos: 0, campoBaseAdoptado: false,
     });
     expect(await db.registros.count()).toBe(3);
     expect(await db.aviones.count()).toBe(2);
@@ -317,7 +317,7 @@ describe("CA-20: restaurar dos veces el mismo archivo", () => {
     const v = validarCopia(porArchivo(copiaValida()), HOY);
     if (!v.ok) throw new Error("copia no válida");
     const r = await restaurarCopia(db, v.copia);
-    expect(r).toEqual({ anadidos: 0, omitidos: 3, avionesNuevos: 0 });
+    expect(r).toEqual({ anadidos: 0, omitidos: 3, avionesNuevos: 0, campoBaseAdoptado: false });
     expect((await db.registros.get("id-1"))?.consumidoL).toBe(99); // el existente no se toca
   });
   it("fusiona: añade solo lo nuevo y conserva lo que había", async () => {
@@ -327,7 +327,7 @@ describe("CA-20: restaurar dos veces el mismo archivo", () => {
     expect(await restaurarCopia(db, v.copia)).toEqual({
       anadidos: 2,
       omitidos: 1,
-      avionesNuevos: 1,
+      avionesNuevos: 1, campoBaseAdoptado: false,
     });
     expect(await db.registros.count()).toBe(3);
   });

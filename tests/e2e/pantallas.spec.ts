@@ -58,7 +58,7 @@ async function restaurar(page: import("@playwright/test").Page) {
 test("restaurar JSON en pantalla: normaliza y refresca el catálogo al momento", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await restaurar(page);
   await expect(
     page.getByText("Copia restaurada: 2 añadidos, 0 omitidos."),
@@ -79,7 +79,7 @@ test("restaurar JSON en pantalla: normaliza y refresca el catálogo al momento",
 test("CA-24: el filtro por avión se comparte entre Vuelos, Totales y Gráficos", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await restaurar(page);
   await page.getByRole("button", { name: "Vuelos" }).click();
   await page.locator(".filtro select").selectOption("EC-XYZ");
@@ -95,7 +95,7 @@ test("CA-10 y CA-29: totales y gráficos funcionan sin conexión", async ({
   page,
   context,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await restaurar(page);
   await context.setOffline(true);
   await page.getByRole("button", { name: "Totales" }).click();
@@ -108,7 +108,7 @@ test("CA-10 y CA-29: totales y gráficos funcionan sin conexión", async ({
 test("CA-29: sin registros los gráficos dicen que no hay datos", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Gráficos" }).click();
   await expect(page.getByText("Sin datos para mostrar").first()).toBeVisible();
 });
@@ -117,7 +117,7 @@ test("CA-22: sin scroll horizontal a 360 px en ninguna pantalla", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  await page.goto("/");
+  await page.goto("./");
   await restaurar(page);
   for (const nombre of ["Vuelos", "Totales", "Gráficos", "Ajustes"]) {
     await page.getByRole("button", { name: nombre }).click();

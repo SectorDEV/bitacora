@@ -7,13 +7,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Comandos
 
 ```bash
-npm run dev                                       # desarrollo en :5173
+npm run dev                                       # desarrollo en :5173/bitacora/
 npm test                                          # Vitest, una pasada
 npx vitest run tests/unit/arquitectura.test.ts    # un solo archivo
 npx vitest run -t "parte del nombre del test"     # un solo test por nombre
 npm run typecheck                                 # tsc --noEmit
 npm run build                                     # typecheck + vite build
-npm run test:e2e                                  # Playwright (compila y sirve en :4173, móvil 390×844)
+npm run test:e2e                                  # Playwright (compila y sirve en :4173/bitacora/, móvil 390×844)
 ```
 
 Trampas:
@@ -24,6 +24,7 @@ Trampas:
 - El aviso "ya funciona sin conexión" se quita solo a los 6 s para no tapar el formulario; el de versión nueva espera al usuario.
 - El service worker usa `registerType: "prompt"`: la app avisa y el usuario decide cuándo actualizar (`AvisoPwa.tsx`).
 - Los iconos de la PWA se generan de `assets/icono-origen.webp` con `node scripts/generar-iconos.mjs` (usa el Chrome instalado): esquinas transparentes en los normales, cuadrado opaco para iOS y zona segura en el maskable. Si cambias la imagen, vuelve a ejecutarlo.
+- La app se publica en `https://<usuario>.github.io/bitacora/`: Vite usa `base: "/bitacora/"` y el manifiesto (`id`, `start_url`, `scope`) la misma ruta, también en dev y en las pruebas E2E (rutas relativas, `page.goto("./")`). Despliegue: `.github/workflows/despliegue.yml` (tests, build y Pages en cada push a `main`). Requiere Settings > Pages > Source: GitHub Actions.
 - No hay linter ni formateador.
 
 ## Decisiones que no se ven en el código

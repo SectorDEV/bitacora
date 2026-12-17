@@ -29,7 +29,7 @@ async function esperarControlDelServiceWorker(page: Page) {
 test("registrar un vuelo en un móvil de 390x844, verlo en la lista y en los totales", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
 
   // 1. Estado vacío amable y botón "+" flotante
   await expect(
@@ -120,7 +120,7 @@ test("la app funciona sin conexión: abrir, leer y registrar (CA-10)", async ({
   page,
   context,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await expect(
     page.getByText("Bitácora ya funciona sin conexión."),
   ).toBeVisible();

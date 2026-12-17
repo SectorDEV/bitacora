@@ -12,7 +12,7 @@ async function anadirAvion(page: Page, modelo: string, matricula: string) {
 test("catálogo de aviones: añadir, usar, renombrar y borrar sin tocar los registros (CA-17)", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await ir(page, "Ajustes");
   await expect(page.getByText("Aún no hay aviones.")).toBeVisible();
 

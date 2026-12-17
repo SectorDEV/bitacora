@@ -2,7 +2,12 @@ import { defineConfig } from "vitest/config";
 import preact from "@preact/preset-vite";
 import { VitePWA } from "vite-plugin-pwa";
 
+// La app se publica en GitHub Pages en https://<usuario>.github.io/bitacora/, de ahí la ruta base.
+// Dev, preview y compilación usan la misma, para que lo que se prueba sea lo que se publica.
+const BASE = "/bitacora/";
+
 export default defineConfig({
+  base: BASE,
   plugins: [
     preact(),
     VitePWA({
@@ -11,13 +16,13 @@ export default defineConfig({
       registerType: "prompt",
       includeAssets: ["apple-touch-icon.png"],
       manifest: {
-        id: "/",
+        id: BASE,
         name: "Bitácora",
         short_name: "Bitácora",
         description: "Registro de vuelos y mantenimientos, sin conexión",
         lang: "es",
-        start_url: "/",
-        scope: "/",
+        start_url: BASE,
+        scope: BASE,
         display: "standalone",
         orientation: "portrait",
         categories: ["productivity"],

@@ -16,7 +16,7 @@ async function rellenarBasico(page: Page) {
 test("Atrás del móvil vuelve a la lista sin salir de la app", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Registrar el primer vuelo" }).click();
   await expect(
     page.getByRole("heading", { name: "Nuevo vuelo" }),
@@ -30,7 +30,7 @@ test("Atrás del móvil vuelve a la lista sin salir de la app", async ({
 test("Atrás y Volver con datos escritos piden confirmación y no pierden nada", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Registrar el primer vuelo" }).click();
   await page.getByLabel("Modelo").fill("Cessna 172");
 
@@ -56,7 +56,7 @@ test("Atrás y Volver con datos escritos piden confirmación y no pierden nada",
 });
 
 test("Guardar no deja entradas de más en el historial", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Registrar el primer vuelo" }).click();
   await rellenarBasico(page);
   await page.getByRole("button", { name: "Guardar vuelo" }).click();
@@ -75,7 +75,7 @@ test("Guardar no deja entradas de más en el historial", async ({ page }) => {
 test("CA-16: borrar pide confirmación y la lista se queda vacía", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Registrar el primer vuelo" }).click();
   await rellenarBasico(page);
   await page.getByRole("button", { name: "Guardar vuelo" }).click();
@@ -100,7 +100,7 @@ test("CA-16: borrar pide confirmación y la lista se queda vacía", async ({
 test("objetivos táctiles de al menos 44 px en el formulario", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Registrar el primer vuelo" }).click();
   const pequenos = await page.evaluate(() =>
     [

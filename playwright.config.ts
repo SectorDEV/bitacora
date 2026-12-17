@@ -7,7 +7,8 @@ export default defineConfig({
   // De una en una: la prueba de actualización modifica dist/sw.js y no debe afectar a las demás.
   workers: 1,
   use: {
-    baseURL: "http://localhost:4173",
+    // Con barra final: las rutas de las pruebas son relativas ("./") y quedan bajo /bitacora/.
+    baseURL: "http://localhost:4173/bitacora/",
     // Móvil de 390×844, el ancho para el que se diseña la interfaz.
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 3,
@@ -20,7 +21,7 @@ export default defineConfig({
   },
   webServer: {
     command: "npm run build && npm run preview -- --port 4173 --strictPort",
-    url: "http://localhost:4173",
+    url: "http://localhost:4173/bitacora/",
     reuseExistingServer: true,
     timeout: 120_000,
   },

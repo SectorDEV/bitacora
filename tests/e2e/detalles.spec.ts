@@ -16,7 +16,7 @@ async function rellenarBasico(page: Page) {
 test("CA-23: detalles del vuelo (tipo, aeródromos y observaciones)", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Registrar el primer vuelo" }).click();
   await rellenarBasico(page);
 
@@ -71,7 +71,7 @@ test("CA-23: detalles del vuelo (tipo, aeródromos y observaciones)", async ({
 test("un vuelo sin detalles también se guarda, y un mantenimiento solo tiene observaciones", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Registrar el primer vuelo" }).click();
   await rellenarBasico(page);
   await page.getByRole("button", { name: "Guardar vuelo" }).click();

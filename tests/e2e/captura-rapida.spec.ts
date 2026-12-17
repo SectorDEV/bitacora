@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("las horas se copian a las siguientes y el cuentahoras final se calcula", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Registrar el primer vuelo" }).click();
 
   await page.getByLabel("Cuentahoras de inicio").fill("1234,5");
@@ -29,7 +29,7 @@ test("las horas se copian a las siguientes y el cuentahoras final se calcula", a
 });
 
 test("Consumido puede quedar vacío y el vuelo se guarda con consumo —", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Registrar el primer vuelo" }).click();
   await page.getByLabel("Modelo").fill("Cessna 172");
   await page.getByLabel("Matrícula").fill("EC-ABC");
@@ -44,7 +44,7 @@ test("Consumido puede quedar vacío y el vuelo se guarda con consumo —", async
 });
 
 test("campo base: se guarda en Ajustes y rellena salida y llegada con tipo local", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Ajustes" }).click();
   await page.getByLabel("Campo base").fill("lecu");
   await page.getByRole("button", { name: "Guardar campo base" }).click();

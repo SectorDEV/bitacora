@@ -48,3 +48,4 @@ input, select { width: 100%; padding: 10px; font: inherit; border: 1px solid var
 .selector-periodo strong::first-letter { text-transform: uppercase; }
 .selector-periodo button { width: 44px; height: 44px; font-size: 1.5rem; background: #fff; border: 1px solid var(--borde); border-radius: 8px; }
 .selector-periodo button:disabled { opacity: .3; }
+.filtro { margin-bottom: 12px; }

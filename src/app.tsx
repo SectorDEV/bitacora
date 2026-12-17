@@ -2,6 +2,7 @@ import { useState } from "preact/hooks";
 import { BitacoraDB } from "./data/db";
 import { obtenerRegistro } from "./data/repositorio";
 import type { Vuelo } from "./domain/tipos";
+import type { Filtro } from "./domain/totales";
 import { EditorVuelo } from "./ui/pantallas/EditorVuelo";
 import { NavInferior, type Pestana } from "./ui/componentes/NavInferior";
 import { ListaVuelos } from "./ui/pantallas/ListaVuelos";
@@ -15,6 +16,9 @@ type Pantalla = { nombre: Pestana } | { nombre: "editor"; vuelo?: Vuelo };
 
 export function App() {
   const [pantalla, setPantalla] = useState<Pantalla>({ nombre: "lista" });
+  // Filtro global por matrícula: lo comparten Vuelos y Totales (y los gráficos más
+  // adelante). Vive solo en memoria: al abrir la app vuelve a "Todos".
+  const [filtro, setFiltro] = useState<Filtro>(null);
   const aLista = () => setPantalla({ nombre: "lista" });
 
   if (pantalla.nombre === "editor") {
@@ -24,10 +28,12 @@ export function App() {
   return (
     <>
       {pantalla.nombre === "totales" ? (
-        <Totales db={db} />
+        <Totales db={db} filtro={filtro} alCambiarFiltro={setFiltro} />
       ) : (
         <ListaVuelos
           db={db}
+          filtro={filtro}
+          alCambiarFiltro={setFiltro}
           alNuevo={() => setPantalla({ nombre: "editor" })}
           alEditar={async (id) => {
             const reg = await obtenerRegistro(db, id);

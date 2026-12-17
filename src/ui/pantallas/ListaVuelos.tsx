@@ -1,24 +1,38 @@
 import { useEffect, useState } from "preact/hooks";
 import type { BitacoraDB } from "../../data/db";
 import { listarRegistros } from "../../data/repositorio";
-import { filaLista, ordenarRecientes, type FilaLista } from "../../domain/lista";
+import { filaLista, ordenarRecientes } from "../../domain/lista";
+import type { Registro } from "../../domain/tipos";
+import { aplicarFiltro, filtroVigente, type Filtro } from "../../domain/totales";
+import { FiltroAvion } from "../componentes/FiltroAvion";
 
 interface Props {
   db: BitacoraDB;
   alNuevo: () => void;
   alEditar: (id: string) => void;
+  filtro: Filtro;
+  alCambiarFiltro: (filtro: Filtro) => void;
 }
 
-export function ListaVuelos({ db, alNuevo, alEditar }: Props) {
-  const [filas, setFilas] = useState<FilaLista[] | null>(null);
+export function ListaVuelos({ db, alNuevo, alEditar, filtro, alCambiarFiltro }: Props) {
+  const [registros, setRegistros] = useState<Registro[] | null>(null);
 
   useEffect(() => {
-    listarRegistros(db).then((registros) => setFilas(ordenarRecientes(registros).map(filaLista)));
+    listarRegistros(db).then(setRegistros);
   }, []);
+
+  // Si la matrícula filtrada se queda sin registros, el filtro vuelve a "Todos".
+  const efectivo = registros === null ? filtro : filtroVigente(registros, filtro);
+  useEffect(() => {
+    if (efectivo !== filtro) alCambiarFiltro(efectivo);
+  }, [efectivo, filtro]);
+
+  const filas = registros === null ? null : ordenarRecientes(aplicarFiltro(registros, efectivo)).map(filaLista);
 
   return (
     <main class="con-nav">
       <h1>Vuelos</h1>
+      {registros && <FiltroAvion registros={registros} filtro={efectivo} alCambiar={alCambiarFiltro} />}
       {filas === null ? null : filas.length === 0 ? (
         <section class="vacio">
           <p>Aún no hay vuelos en tu bitácora.</p>

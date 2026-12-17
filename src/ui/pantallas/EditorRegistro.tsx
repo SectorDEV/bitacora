@@ -20,6 +20,7 @@ import {
 import { TIPOS_VUELO, type Registro } from "../../domain/tipos";
 import { Campo } from "../componentes/Campo";
 import { hoyLocal } from "../fecha";
+import { nuevoId } from "../id";
 
 const NUEVO = "__nuevo__";
 const CAMPOS_HORA: CampoFormulario[] = [
@@ -52,7 +53,13 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
   const [fallo, setFallo] = useState("");
   // "Detalles (opcional)" va plegado por defecto; se abre solo si el registro ya tiene alguno.
   const [detallesAbiertos, setDetallesAbiertos] = useState(
-    () => !!(form.tipoVuelo || form.aerodromoSalida || form.aerodromoLlegada || form.observaciones),
+    () =>
+      !!(
+        form.tipoVuelo ||
+        form.aerodromoSalida ||
+        form.aerodromoLlegada ||
+        form.observaciones
+      ),
   );
 
   const { errores, avisos } = useMemo(
@@ -132,7 +139,12 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
     if (Object.keys(errores).length > 0) return;
     try {
       const ahora = new Date().toISOString();
-      const registro = construirRegistro(form, original?.id ?? crypto.randomUUID(), ahora, original?.creadoEn);
+      const registro = construirRegistro(
+        form,
+        original?.id ?? nuevoId(),
+        ahora,
+        original?.creadoEn,
+      );
       await guardarRegistro(db, registro);
       alTerminar();
     } catch {
@@ -152,7 +164,13 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
 
   const esVuelo = form.tipo === "vuelo";
   const errorEnDetalles =
-    intentado && !!(errores.tipoVuelo || errores.aerodromoSalida || errores.aerodromoLlegada || errores.observaciones);
+    intentado &&
+    !!(
+      errores.tipoVuelo ||
+      errores.aerodromoSalida ||
+      errores.aerodromoLlegada ||
+      errores.observaciones
+    );
   const nombre = esVuelo ? "vuelo" : "mantenimiento";
 
   const ver = (campo: CampoFormulario) =>
@@ -326,29 +344,44 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
             {esVuelo && (
               <>
                 <Campo etiqueta="Tipo de vuelo" error={ver("tipoVuelo")}>
-                  <select value={form.tipoVuelo} onChange={(e) => cambiar("tipoVuelo", e.currentTarget.value)}>
+                  <select
+                    value={form.tipoVuelo}
+                    onChange={(e) =>
+                      cambiar("tipoVuelo", e.currentTarget.value)
+                    }
+                  >
                     <option value="">Sin especificar</option>
                     {TIPOS_VUELO.map((t) => (
                       <option value={t}>{t}</option>
                     ))}
                   </select>
                 </Campo>
-                <Campo etiqueta="Aeródromo de salida" error={ver("aerodromoSalida")}>
+                <Campo
+                  etiqueta="Aeródromo de salida"
+                  error={ver("aerodromoSalida")}
+                >
                   <input
                     type="text"
                     value={form.aerodromoSalida}
                     placeholder="LECU"
                     autocapitalize="characters"
-                    onInput={(e) => cambiar("aerodromoSalida", e.currentTarget.value)}
+                    onInput={(e) =>
+                      cambiar("aerodromoSalida", e.currentTarget.value)
+                    }
                   />
                 </Campo>
-                <Campo etiqueta="Aeródromo de llegada" error={ver("aerodromoLlegada")}>
+                <Campo
+                  etiqueta="Aeródromo de llegada"
+                  error={ver("aerodromoLlegada")}
+                >
                   <input
                     type="text"
                     value={form.aerodromoLlegada}
                     placeholder="LEVS"
                     autocapitalize="characters"
-                    onInput={(e) => cambiar("aerodromoLlegada", e.currentTarget.value)}
+                    onInput={(e) =>
+                      cambiar("aerodromoLlegada", e.currentTarget.value)
+                    }
                   />
                 </Campo>
               </>
@@ -356,7 +389,9 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
             <Campo
               etiqueta="Observaciones"
               error={ver("observaciones")}
-              ayuda={esVuelo ? undefined : "Qué se comprobó en el mantenimiento."}
+              ayuda={
+                esVuelo ? undefined : "Qué se comprobó en el mantenimiento."
+              }
             >
               <textarea
                 rows={3}

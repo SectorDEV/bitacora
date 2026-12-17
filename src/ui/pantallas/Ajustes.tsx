@@ -1,12 +1,17 @@
 import { useState } from "preact/hooks";
 import type { BitacoraDB } from "../../data/db";
-import { importarFilas, leerTodo, restaurarCopia } from "../../data/repositorio";
+import {
+  importarFilas,
+  leerTodo,
+  restaurarCopia,
+} from "../../data/repositorio";
 import { crearCopia, validarCopia } from "../../domain/copia";
 import { aCsv } from "../../domain/csv";
 import { leerCsv } from "../../domain/importacion";
 import { CatalogoAviones } from "../componentes/CatalogoAviones";
 import { descargar } from "../descarga";
 import { hoyLocal } from "../fecha";
+import { nuevoId } from "../id";
 
 const MAX_ERRORES_VISIBLES = 20;
 
@@ -71,16 +76,31 @@ export function Ajustes({ db }: { db: BitacoraDB }) {
       const detalles = errores
         .slice(0, MAX_ERRORES_VISIBLES)
         .map((x) => `Línea ${x.linea}, columna ${x.columna}: ${x.motivo}`);
-      if (errores.length > MAX_ERRORES_VISIBLES) detalles.push(`… y ${errores.length - MAX_ERRORES_VISIBLES} errores más.`);
-      setMensaje({ clase: "error", titulo: "El CSV tiene errores. No se ha importado ninguna fila.", detalles });
+      if (errores.length > MAX_ERRORES_VISIBLES)
+        detalles.push(
+          `… y ${errores.length - MAX_ERRORES_VISIBLES} errores más.`,
+        );
+      setMensaje({
+        clase: "error",
+        titulo: "El CSV tiene errores. No se ha importado ninguna fila.",
+        detalles,
+      });
       return;
     }
     try {
-      const r = await importarFilas(db, lectura.borradores, () => crypto.randomUUID(), new Date().toISOString());
+      const r = await importarFilas(
+        db,
+        lectura.borradores,
+        nuevoId,
+        new Date().toISOString(),
+      );
       const detalles: string[] = [];
-      if (r.avionesNuevos > 0) detalles.push(`Aviones nuevos en el catálogo: ${r.avionesNuevos}.`);
+      if (r.avionesNuevos > 0)
+        detalles.push(`Aviones nuevos en el catálogo: ${r.avionesNuevos}.`);
       if (r.omitidos > 0) {
-        detalles.push(`${r.omitidos} filas se han omitido por duplicadas (mismo tipo, fecha, matrícula y horas). No se ha modificado ningún registro.`);
+        detalles.push(
+          `${r.omitidos} filas se han omitido por duplicadas (mismo tipo, fecha, matrícula y horas). No se ha modificado ningún registro.`,
+        );
       }
       setMensaje({
         clase: r.omitidos > 0 ? "aviso" : "ok",
@@ -88,7 +108,12 @@ export function Ajustes({ db }: { db: BitacoraDB }) {
         detalles,
       });
     } catch {
-      setMensaje({ clase: "error", titulo: "No se ha podido importar el CSV. No se ha cambiado ningún dato.", detalles: [] });
+      setMensaje({
+        clase: "error",
+        titulo:
+          "No se ha podido importar el CSV. No se ha cambiado ningún dato.",
+        detalles: [],
+      });
     }
   }
 
@@ -181,7 +206,8 @@ export function Ajustes({ db }: { db: BitacoraDB }) {
           <input type="file" accept=".csv,text/csv" onChange={importarCsv} />
         </label>
         <p class="ayuda">
-          Solo el formato que exporta esta app. Si una fila tiene errores no se importa ninguna. Las filas duplicadas se omiten.
+          Solo el formato que exporta esta app. Si una fila tiene errores no se
+          importa ninguna. Las filas duplicadas se omiten.
         </p>
         <label class="accion archivo">
           Restaurar copia JSON

@@ -38,6 +38,7 @@ Bitacora/
 │  │  ├─ totales.ts        agrupar por mes/año/total, aplicar filtro
 │  │  ├─ validacion.ts     errores E1–E9 y aviso A1
 │  │  ├─ formulario.ts     validación en vivo, cálculo y edición del formulario de vuelo
+│  │  ├─ periodos.ts       desplazar mes y texto "marzo de 2026"
 │  │  ├─ lista.ts          orden (más reciente primero) y datos de cada fila
 │  │  ├─ graficos.ts       series de datos de los 4 gráficos
 │  │  ├─ csv.ts            exportar y parsear (SPEC 7.1 y 7.4)
@@ -45,7 +46,7 @@ Bitacora/
 │  ├─ data/                IndexedDB con Dexie
 │  │  ├─ db.ts (esquema y migraciones por versión)  repositorio.ts
 │  ├─ ui/
-│  │  ├─ pantallas/        Vuelos (hecha), EditorVuelo (hecha), Totales, Graficos, Ajustes
+│  │  ├─ pantallas/        Vuelos (hecha), EditorVuelo (hecha), Totales (hecha), Graficos, Ajustes
 │  │  ├─ componentes/      FiltroAvion, Tarjeta, Grafico SVG...
 │  │  └─ estado.ts         filtro global y año elegido
 │  ├─ main.tsx  app.tsx
@@ -111,6 +112,7 @@ Estado: `[ ]` pendiente, `[x]` terminada.
 | 2 | [x] | Dominio: totales y filtro | CA-03, CA-13, CA-14 y la lógica de CA-24 |
 | 2b | [x] | Base con Dexie (esquema 1) y pantalla "Nuevo vuelo" con validación y cálculo en vivo (adelantada a petición del usuario; incluye A1 y E1–E8 del formulario) | Guardar un vuelo persiste y se propone el cuentahoras de inicio |
 | 2c | [x] | Lista de vuelos, editar al tocar una fila, borrado con confirmación, botón "+" y estado vacío (adelantada a petición del usuario; la fila muestra fecha, vuelo, bloque y litros consumidos) | Crear, editar y borrar desde la lista |
+| 2d | [x] | Pantalla Totales (Mes con flechas, Año y Total) con navegación inferior (adelantada a petición del usuario; CA-03 en pantalla) | Los totales de marzo de 2026 coinciden con el ejemplo 3 |
 | 3 | [ ] | Dominio: validaciones y avisos | CA-04 a CA-09, CA-07 y los límites de CA-23 |
 | 4 | [ ] | Almacenamiento: IndexedDB, esquema 1, catálogo y migraciones | CA-11 y CA-17 a nivel de datos, y test de migración |
 | 5 | [ ] | Lista y formulario con cálculo en vivo | El test E2E del alta de un vuelo pasa |

@@ -7,7 +7,7 @@ import {
   totales,
   type Periodo,
 } from "../../src/domain/totales";
-import { textoConsumo, textoCuentahoras, textoDuracion, textoLitros } from "../../src/domain/formato";
+import { textoConsumo, textoCuentahoras, textoDuracion, textoLitros, textoTotales } from "../../src/domain/formato";
 import type { Mantenimiento, Registro, Vuelo } from "../../src/domain/tipos";
 
 const comun = {
@@ -68,6 +68,38 @@ describe("CA-03: ejemplo 3, totales de marzo de 2026", () => {
   });
   it("consumo medio 17,0 L/h", () => {
     expect(textoConsumo(t.consumoMedioLh)).toBe("17,0 L/h");
+  });
+});
+
+describe("CA-03: textos de la pantalla Totales (ejemplo 3)", () => {
+  it("mes de marzo de 2026", () => {
+    expect(textoTotales(totales([ej1, ej2], marzo))).toEqual({
+      vuelos: "1",
+      mantenimientos: "1",
+      vuelo: "1:15",
+      bloque: "2:00",
+      cuentahoras: "1,8 h (1:48)",
+      repostado: "40,0 L",
+      consumido: "34,0 L",
+      consumoMedio: "17,0 L/h",
+    });
+  });
+  it("año y total dan lo mismo si solo hay registros de marzo de 2026", () => {
+    const delMes = textoTotales(totales([ej1, ej2], marzo));
+    expect(textoTotales(totales([ej1, ej2], { tipo: "anio", anio: 2026 }))).toEqual(delMes);
+    expect(textoTotales(totales([ej1, ej2], total))).toEqual(delMes);
+  });
+  it("periodo vacío: ceros y consumo medio —", () => {
+    expect(textoTotales(totales([], marzo))).toEqual({
+      vuelos: "0",
+      mantenimientos: "0",
+      vuelo: "0:00",
+      bloque: "0:00",
+      cuentahoras: "0,0 h (0:00)",
+      repostado: "0,0 L",
+      consumido: "0,0 L",
+      consumoMedio: "—",
+    });
   });
 });
 

@@ -17,7 +17,7 @@ export function ListaVuelos({ db, alNuevo, alEditar }: Props) {
   }, []);
 
   return (
-    <main>
+    <main class="con-nav">
       <h1>Vuelos</h1>
       {filas === null ? null : filas.length === 0 ? (
         <section class="vacio">

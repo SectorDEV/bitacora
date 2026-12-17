@@ -25,3 +25,6 @@ export function desplazarMes({ anio, mes }: AnioMes, meses: number): AnioMes {
 export function textoMes({ anio, mes }: AnioMes): string {
   return `${MESES[mes - 1]} de ${anio}`;
 }
+
+/** Inicial de cada mes, para el eje de los gráficos. */
+export const INICIALES_MES = ["E", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];

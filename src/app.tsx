@@ -6,6 +6,7 @@ import type { Filtro } from "./domain/totales";
 import { EditorRegistro } from "./ui/pantallas/EditorRegistro";
 import { NavInferior, type Pestana } from "./ui/componentes/NavInferior";
 import { Ajustes } from "./ui/pantallas/Ajustes";
+import { Graficos } from "./ui/pantallas/Graficos";
 import { ListaVuelos } from "./ui/pantallas/ListaVuelos";
 import { Totales } from "./ui/pantallas/Totales";
 
@@ -30,6 +31,8 @@ export function App() {
     <>
       {pantalla.nombre === "ajustes" ? (
         <Ajustes db={db} />
+      ) : pantalla.nombre === "graficos" ? (
+        <Graficos db={db} filtro={filtro} alCambiarFiltro={setFiltro} />
       ) : pantalla.nombre === "totales" ? (
         <Totales db={db} filtro={filtro} alCambiarFiltro={setFiltro} />
       ) : (

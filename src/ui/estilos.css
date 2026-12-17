@@ -60,3 +60,22 @@ input, select, textarea { width: 100%; padding: 10px; font: inherit; border: 1px
 .mensaje.error { background: #fee2e2; border-color: var(--rojo); }
 .mensaje p { margin: 8px 0; font-weight: 600; }
 .mensaje ul { margin: 0 0 8px; padding-left: 20px; font-size: .85rem; }
+.tarjeta { background: #fff; border: 1px solid var(--borde); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+.tarjeta .segmentos { margin: 0 0 8px; }
+.tarjeta .selector-periodo { margin-bottom: 8px; text-transform: none; }
+.grafico { width: 100%; height: auto; display: block; font-family: inherit; }
+.grafico .eje text, .grafico text.eje { font-size: 10px; fill: #475569; }
+.grafico .rejilla { stroke: #e2e8f0; stroke-width: 1; }
+.grafico .barra { fill: #60a5fa; }
+.grafico .barra.sel { fill: var(--azul); }
+.grafico .linea { stroke: var(--azul); stroke-width: 2; fill: none; }
+.grafico .punto { fill: var(--azul); stroke: #fff; stroke-width: 1.5; }
+.grafico .punto.mant { fill: #f59e0b; }
+.grafico .zona { fill: transparent; cursor: pointer; }
+.grafico .zona:focus-visible { outline: 2px solid var(--azul); }
+.valor-grafico { margin: 4px 0 0; min-height: 1.4em; font-size: .9rem; font-weight: 600; }
+.leyenda { display: flex; gap: 16px; margin: 4px 0 0; font-size: .8rem; color: #475569; }
+.sin-datos { margin: 16px 0; text-align: center; color: #64748b; }
+.nav button { font-size: .95rem; }
+.leyenda .punto { fill: var(--azul); }
+.leyenda .punto.mant { fill: #f59e0b; }

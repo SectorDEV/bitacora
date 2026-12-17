@@ -1,8 +1,9 @@
-export type Pestana = "lista" | "totales" | "ajustes";
+export type Pestana = "lista" | "totales" | "graficos" | "ajustes";
 
 const PESTANAS: { id: Pestana; texto: string }[] = [
   { id: "lista", texto: "Vuelos" },
   { id: "totales", texto: "Totales" },
+  { id: "graficos", texto: "Gráficos" },
   { id: "ajustes", texto: "Ajustes" },
 ];
 

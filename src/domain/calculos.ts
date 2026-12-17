@@ -31,10 +31,18 @@ export function cuentahorasDec(reg: Registro): number {
   return aDecimas(reg.cuentahorasFin) - aDecimas(reg.cuentahorasInicio);
 }
 
-/** Consumo en L/h con 1 decimal; null si el bloque es 0 o no se puede calcular (nunca divide por cero). */
-export function consumoLh(reg: Registro): number | null {
-  const bloque = bloqueMin(reg);
+/**
+ * Consumo en L/h con 1 decimal a partir de litros (en décimas) y minutos de bloque.
+ * Es la fórmula única: la usan el consumo de un registro y el consumo medio de un periodo.
+ * Devuelve null si el bloque es 0 o no existe (nunca divide por cero).
+ */
+export function consumoDesde(litrosDec: number, bloque: number | null): number | null {
   if (bloque === null || bloque === 0) return null;
-  // litros (décimas) * 60 / minutos = décimas de L/h; se redondea una sola vez.
-  return Math.round((aDecimas(reg.consumidoL) * 60) / bloque) / 10;
+  // décimas de L * 60 / minutos = décimas de L/h; se redondea una sola vez.
+  return Math.round((litrosDec * 60) / bloque) / 10;
+}
+
+/** Consumo en L/h de un registro; null si no se puede calcular. */
+export function consumoLh(reg: Registro): number | null {
+  return consumoDesde(aDecimas(reg.consumidoL), bloqueMin(reg));
 }

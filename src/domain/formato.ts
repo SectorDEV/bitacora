@@ -20,3 +20,8 @@ export function textoConsumo(lh: number | null): string {
   if (lh === null) return SIN_VALOR;
   return `${lh.toFixed(1).replace(".", ",")} L/h`;
 }
+
+/** Litros en décimas -> "40,0" (coma y 1 decimal). */
+export function textoLitros(decimas: number): string {
+  return formatearCuentahoras(decimas);
+}

@@ -9,6 +9,7 @@ import {
 } from "../../data/repositorio";
 import {
   calculoVivo,
+  conservarDetalles,
   construirRegistro,
   cuentahorasATexto,
   formularioDesdeRegistro,
@@ -128,11 +129,9 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
     if (Object.keys(errores).length > 0) return;
     try {
       const ahora = new Date().toISOString();
-      const registro = construirRegistro(
-        form,
-        original?.id ?? crypto.randomUUID(),
-        ahora,
-        original?.creadoEn,
+      const registro = conservarDetalles(
+        construirRegistro(form, original?.id ?? crypto.randomUUID(), ahora, original?.creadoEn),
+        original,
       );
       await guardarRegistro(db, registro);
       alTerminar();

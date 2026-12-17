@@ -280,3 +280,18 @@ export function construirRegistro(f: FormularioRegistro, id: string, ahora: stri
   if (observaciones) vuelo.observaciones = observaciones;
   return vuelo;
 }
+
+/**
+ * El formulario no maneja el tipo de vuelo ni los aeródromos (llegan por importación o copia).
+ * Al editar un vuelo se conservan, para no perderlos al guardar.
+ */
+export function conservarDetalles(nuevo: Registro, original: Registro | undefined): Registro {
+  if (nuevo.tipo !== "vuelo" || original?.tipo !== "vuelo") return nuevo;
+  const { tipoVuelo, aerodromoSalida, aerodromoLlegada } = original;
+  return {
+    ...nuevo,
+    ...(tipoVuelo !== undefined ? { tipoVuelo } : {}),
+    ...(aerodromoSalida !== undefined ? { aerodromoSalida } : {}),
+    ...(aerodromoLlegada !== undefined ? { aerodromoLlegada } : {}),
+  };
+}

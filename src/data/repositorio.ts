@@ -2,6 +2,7 @@
 // eso vive en src/domain/.
 import type { BitacoraDB, Avion } from "./db";
 import { fusionar, type CopiaJson } from "../domain/copia";
+import { prepararImportacion, type BorradorFila } from "../domain/importacion";
 import type { Registro } from "../domain/tipos";
 
 const CLAVE_ULTIMO_AVION = "ultimoAvion";
@@ -111,5 +112,26 @@ export function restaurarCopia(
       omitidos,
       avionesNuevos: avionesNuevos.length,
     };
+  });
+}
+
+/**
+ * Importa las filas de un CSV ya validado. Los duplicados por contenido (tipo, fecha, matrícula,
+ * hora de inicio y de fin) se omiten, ya existan en la base o se repitan en el archivo. Los aviones
+ * nuevos entran en el catálogo. Una sola transacción: o entra todo o nada.
+ */
+export function importarFilas(
+  db: BitacoraDB,
+  borradores: BorradorFila[],
+  nuevoId: () => string,
+  ahora: string,
+): Promise<ResumenRestauracion> {
+  return db.transaction("rw", db.registros, db.aviones, async () => {
+    const existentes = await db.registros.toArray();
+    const matriculas = new Set((await db.aviones.toCollection().primaryKeys()) as string[]);
+    const { nuevos, omitidos, avionesNuevos } = prepararImportacion(borradores, existentes, matriculas, nuevoId, ahora);
+    await db.registros.bulkAdd(nuevos);
+    await db.aviones.bulkAdd(avionesNuevos);
+    return { anadidos: nuevos.length, omitidos, avionesNuevos: avionesNuevos.length };
   });
 }

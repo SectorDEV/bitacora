@@ -11,7 +11,7 @@ export const TIPOS_VUELO: readonly TipoVuelo[] = [
   "instrucción",
   "otro",
 ];
-const MAX_AERODROMO = 40;
+export const MAX_AERODROMO = 40;
 
 export interface AvionCatalogo {
   avion: string;

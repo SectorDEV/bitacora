@@ -41,7 +41,8 @@ Bitacora/
 │  │  ├─ periodos.ts       desplazar mes y texto "marzo de 2026"
 │  │  ├─ lista.ts          orden (más reciente primero) y datos de cada fila
 │  │  ├─ graficos.ts       series de datos de los 4 gráficos
-│  │  ├─ csv.ts            exportar (hecho, SPEC 7.1); parsear llega en la iteración 9 (SPEC 7.4)
+│  │  ├─ csv.ts            exportar (SPEC 7.1)
+│  │  ├─ importacion.ts    leer CSV, validar filas y duplicados (SPEC 7.4)
 │  │  └─ copia.ts          JSON: crear, validar y fusionar
 │  ├─ data/                IndexedDB con Dexie
 │  │  ├─ db.ts (esquema y migraciones por versión)  repositorio.ts
@@ -121,7 +122,7 @@ Estado: `[ ]` pendiente, `[x]` terminada.
 | 6 | [ ] | Totales y filtro global | CA-15 y CA-24 en pantalla |
 | 7 | [x] | Gráficos | CA-25 a CA-29 |
 | 8 | [x] | Exportar CSV, copia JSON y restaurar | CA-18 a CA-21 y CA-36 |
-| 9 | [ ] | Importar CSV | CA-30 a CA-35 |
+| 9 | [x] | Importar CSV | CA-30 a CA-35 |
 | 10 | [ ] | Pulido PWA: offline, instalación y 360 px | CA-10 y CA-22 |
 
 Cobertura: los 36 criterios del SPEC están asignados a alguna iteración. CA-23 (campos opcionales del vuelo) se completa en la iteración 5 en pantalla y CA-16 (confirmar el borrado) en la iteración 5 también.

@@ -1,8 +1,9 @@
 import { useState } from "preact/hooks";
 import type { BitacoraDB } from "../../data/db";
-import { leerTodo, restaurarCopia } from "../../data/repositorio";
+import { importarFilas, leerTodo, restaurarCopia } from "../../data/repositorio";
 import { crearCopia, validarCopia } from "../../domain/copia";
 import { aCsv } from "../../domain/csv";
+import { leerCsv } from "../../domain/importacion";
 import { descargar } from "../descarga";
 import { hoyLocal } from "../fecha";
 
@@ -45,6 +46,49 @@ export function Ajustes({ db }: { db: BitacoraDB }) {
       titulo: `Copia creada con ${registros.length} registros.`,
       detalles: [],
     });
+  }
+
+  /** UTF-8 (con o sin BOM); si no lo es, Windows-1252, que es como Excel guarda un "CSV" antiguo. */
+  async function leerTexto(archivo: File): Promise<string> {
+    const bytes = await archivo.arrayBuffer();
+    try {
+      return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    } catch {
+      return new TextDecoder("windows-1252").decode(bytes);
+    }
+  }
+
+  async function importarCsv(e: Event) {
+    const entrada = e.currentTarget as HTMLInputElement;
+    const archivo = entrada.files?.[0];
+    entrada.value = ""; // permite elegir de nuevo el mismo archivo
+    if (!archivo) return;
+
+    const lectura = leerCsv(await leerTexto(archivo), hoyLocal());
+    if (!lectura.ok) {
+      const { errores } = lectura;
+      const detalles = errores
+        .slice(0, MAX_ERRORES_VISIBLES)
+        .map((x) => `Línea ${x.linea}, columna ${x.columna}: ${x.motivo}`);
+      if (errores.length > MAX_ERRORES_VISIBLES) detalles.push(`… y ${errores.length - MAX_ERRORES_VISIBLES} errores más.`);
+      setMensaje({ clase: "error", titulo: "El CSV tiene errores. No se ha importado ninguna fila.", detalles });
+      return;
+    }
+    try {
+      const r = await importarFilas(db, lectura.borradores, () => crypto.randomUUID(), new Date().toISOString());
+      const detalles: string[] = [];
+      if (r.avionesNuevos > 0) detalles.push(`Aviones nuevos en el catálogo: ${r.avionesNuevos}.`);
+      if (r.omitidos > 0) {
+        detalles.push(`${r.omitidos} filas se han omitido por duplicadas (mismo tipo, fecha, matrícula y horas). No se ha modificado ningún registro.`);
+      }
+      setMensaje({
+        clase: r.omitidos > 0 ? "aviso" : "ok",
+        titulo: `CSV importado: ${r.anadidos} añadidos, ${r.omitidos} omitidos.`,
+        detalles,
+      });
+    } catch {
+      setMensaje({ clase: "error", titulo: "No se ha podido importar el CSV. No se ha cambiado ningún dato.", detalles: [] });
+    }
   }
 
   async function restaurar(e: Event) {
@@ -128,7 +172,14 @@ export function Ajustes({ db }: { db: BitacoraDB }) {
       </section>
 
       <section class="ajustes-grupo">
-        <h2>Restaurar</h2>
+        <h2>Importar y restaurar</h2>
+        <label class="accion archivo">
+          Importar CSV
+          <input type="file" accept=".csv,text/csv" onChange={importarCsv} />
+        </label>
+        <p class="ayuda">
+          Solo el formato que exporta esta app. Si una fila tiene errores no se importa ninguna. Las filas duplicadas se omiten.
+        </p>
         <label class="accion archivo">
           Restaurar copia JSON
           <input

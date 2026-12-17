@@ -170,7 +170,7 @@ function leerRegistro(
   const horaFin = texto("horaFin", true);
   const cuentahorasInicio = numero("cuentahorasInicio", true);
   const cuentahorasFin = numero("cuentahorasFin", true);
-  const consumidoL = numero("consumidoL", true);
+  const consumidoL = numero("consumidoL", false);
   const creadoEn = texto("creadoEn", true);
   const actualizadoEn = texto("actualizadoEn", true);
   const observaciones = texto("observaciones", false);
@@ -214,7 +214,7 @@ function leerRegistro(
     horaFin: horaFin!,
     cuentahorasInicio: cuentahorasInicio!,
     cuentahorasFin: cuentahorasFin!,
-    consumidoL: consumidoL!,
+    ...(consumidoL !== undefined ? { consumidoL } : {}),
     creadoEn: creadoEn!,
     actualizadoEn: actualizadoEn!,
     ...(observaciones !== undefined ? { observaciones } : {}),

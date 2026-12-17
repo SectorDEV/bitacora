@@ -64,7 +64,7 @@ function filaCsv(r: Registro): string[] {
     vuelo?.horaAterrizaje ?? "",
     r.horaFin,
     decimal(r.cuentahorasFin),
-    textoLitros(aDecimas(r.consumidoL)),
+    r.consumidoL === undefined ? "" : textoLitros(aDecimas(r.consumidoL)),
     duracion(bloqueMin(r)),
     duracion(vueloMin(r)),
     formatearCuentahoras(dec),

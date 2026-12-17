@@ -127,6 +127,7 @@ Estado: `[ ]` pendiente, `[x]` terminada.
 | 10 | [x] | Pulido PWA: iconos, aviso de versión nueva, offline y E2E a 390×844 | CA-10 y CA-22 |
 | 11 | [x] | Catálogo de aviones editable: añadir, renombrar y borrar en Ajustes (SPEC 6.5; adelantada a petición del usuario) | CA-17 en pantalla: borrar o renombrar no cambia los registros |
 | 12 | [x] | Bloque Detalles (opcional) del formulario: tipo de vuelo, aeródromos y observaciones; ruta y tipo en la lista (SPEC 6.1 y 6.2; adelantada a petición del usuario) | CA-23: guardar, reabrir y ver `LECU → LEVS` en la lista; un aeródromo de 41 caracteres no se guarda |
+| 13 | [x] | Captura rápida (petición «/iteracion 7» del usuario): Consumido opcional (el consumo medio solo cuenta el bloque de los registros con consumo), horas que se copian a las siguientes si siguen iguales, etiquetas «encendido» y «apagado», cuentahoras final = inicial + bloque (editable), «Campo base» en Ajustes y vuelo nuevo con tipo «local» y ese aeródromo de salida y llegada | Escribir el encendido rellena las demás horas; con 1234,5 y bloque 1:35 el cuentahoras final propuesto es 1236,1; guardar sin consumo muestra `—` |
 
 Cobertura: los 36 criterios del SPEC están asignados a alguna iteración. CA-23 (campos opcionales del vuelo) se completa en la iteración 5 en pantalla y CA-16 (confirmar el borrado) en la iteración 5 también.
 

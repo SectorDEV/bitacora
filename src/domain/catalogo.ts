@@ -2,6 +2,7 @@
 // matrícula. Borrar o renombrar una entrada NO modifica los registros ya guardados: cada
 // registro guarda su propia copia de avion y matricula.
 import type { AvionCatalogo } from "./copia";
+import { MAX_AERODROMO } from "./tipos";
 
 export interface ErroresAvion {
   avion?: string;
@@ -14,6 +15,13 @@ export type ResultadoAvion =
 /** Matrícula como se guarda: sin espacios en los extremos y en mayúsculas. */
 export function normalizarMatricula(texto: string): string {
   return texto.trim().toUpperCase();
+}
+
+/** Campo base: indicativo del aeródromo habitual. En mayúsculas, sin espacios en los extremos; puede quedar vacío. */
+export function normalizarCampoBase(texto: string): { ok: true; valor: string } | { ok: false; error: string } {
+  const valor = texto.trim().toUpperCase();
+  if (valor.length > MAX_AERODROMO) return { ok: false, error: `Máximo ${MAX_AERODROMO} caracteres.` };
+  return { ok: true, valor };
 }
 
 /**

@@ -114,6 +114,7 @@ describe("CA-12: periodo sin registros", () => {
       cuentahorasDec: 0,
       repostadoDec: 0,
       consumidoDec: 0,
+      bloqueConConsumoMin: 0,
       consumoMedioLh: null,
     });
     expect(textoConsumo(t.consumoMedioLh)).toBe("—");

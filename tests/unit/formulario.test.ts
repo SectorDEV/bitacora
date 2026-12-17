@@ -82,12 +82,13 @@ describe("validación en vivo", () => {
     const r = validarFormulario(formularioVacio(HOY), HOY);
     for (const campo of [
       "avion", "matricula", "horaInicio", "horaDespegue", "horaAterrizaje", "horaFin",
-      "cuentahorasInicio", "cuentahorasFin", "consumidoL",
+      "cuentahorasInicio", "cuentahorasFin",
     ] as const) {
       expect(r.errores[campo], campo).toBeTruthy();
     }
     expect(r.errores.fecha).toBeUndefined();
     expect(r.errores.repostadoL).toBeUndefined(); // opcional
+    expect(r.errores.consumidoL).toBeUndefined(); // opcional
   });
   it("E2: hora no válida", () => {
     expect(validarFormulario(con({ horaFin: "25:00" }), HOY).errores.horaFin).toMatch(/no válida/);

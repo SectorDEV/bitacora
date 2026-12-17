@@ -39,11 +39,11 @@ export function validar(reg: Registro): ErrorValidacion[] {
     errores.push({
       codigo: "E4",
       campo: "horas",
-      mensaje: `La hora de fin debe ser posterior a la de inicio. ${NOTA_MEDIANOCHE}`,
+      mensaje: `La hora de apagado debe ser posterior a la de encendido. ${NOTA_MEDIANOCHE}`,
     });
   }
 
-  if (reg.consumidoL < 0) {
+  if (reg.consumidoL !== undefined && reg.consumidoL < 0) {
     errores.push({ codigo: "E6", campo: "consumidoL", mensaje: "Los litros no pueden ser negativos." });
   }
   return errores;

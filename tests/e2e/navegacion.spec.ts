@@ -4,11 +4,11 @@ async function rellenarBasico(page: Page) {
   await page.getByLabel("Fecha").fill("2026-03-14");
   await page.getByLabel("Modelo").fill("Cessna 172");
   await page.getByLabel("Matrícula").fill("EC-ABC");
-  await page.getByLabel("Hora de inicio").fill("10:00");
+  await page.getByLabel("Hora de encendido").fill("10:00");
   await page.getByLabel("Cuentahoras de inicio").fill("1234,5");
   await page.getByLabel("Hora de despegue").fill("10:12");
   await page.getByLabel("Hora de aterrizaje").fill("11:27");
-  await page.getByLabel("Hora de fin", { exact: true }).fill("11:35");
+  await page.getByLabel("Hora de apagado", { exact: true }).fill("11:35");
   await page.getByLabel("Cuentahoras de fin").fill("1235,9");
   await page.getByLabel("Consumido").fill("28,0");
 }

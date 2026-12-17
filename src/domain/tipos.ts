@@ -18,7 +18,8 @@ interface RegistroBase {
   cuentahorasInicio: number;
   horaFin: string;
   cuentahorasFin: number;
-  consumidoL: number;
+  /** Litros consumidos. Opcional: puede quedar vacío si no se anotó. */
+  consumidoL?: number;
   observaciones?: string;
   creadoEn: string;
   actualizadoEn: string;

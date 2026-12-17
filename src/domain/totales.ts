@@ -22,7 +22,9 @@ export interface Totales {
   cuentahorasDec: number;
   repostadoDec: number;
   consumidoDec: number;
-  /** Litros consumidos ÷ horas de bloque totales (no la media de consumos); null si el bloque es 0. */
+  /** Bloque solo de los registros con consumo anotado: es el divisor del consumo medio. */
+  bloqueConConsumoMin: number;
+  /** Litros consumidos ÷ horas de bloque de los registros que tienen consumo (no la media de consumos); null si es 0. */
   consumoMedioLh: number | null;
 }
 
@@ -64,13 +66,18 @@ export function totales(registros: Registro[], periodo: Periodo, filtro: Filtro 
     cuentahorasDec: 0,
     repostadoDec: 0,
     consumidoDec: 0,
+    bloqueConConsumoMin: 0,
     consumoMedioLh: null,
   };
   for (const r of aplicarFiltro(registros, filtro)) {
     if (!enPeriodo(r.fecha, periodo)) continue;
-    t.bloqueMin += requerido(bloqueMin(r), r);
+    const bloque = requerido(bloqueMin(r), r);
+    t.bloqueMin += bloque;
     t.cuentahorasDec += cuentahorasDec(r);
-    t.consumidoDec += aDecimas(r.consumidoL);
+    if (r.consumidoL !== undefined) {
+      t.consumidoDec += aDecimas(r.consumidoL);
+      t.bloqueConConsumoMin += bloque; // un registro sin consumo no baja la media
+    }
     if (r.tipo === "vuelo") {
       t.vuelos += 1;
       t.vueloMin += requerido(vueloMin(r), r);
@@ -79,6 +86,6 @@ export function totales(registros: Registro[], periodo: Periodo, filtro: Filtro 
       t.mantenimientos += 1;
     }
   }
-  t.consumoMedioLh = consumoDesde(t.consumidoDec, t.bloqueMin);
+  t.consumoMedioLh = consumoDesde(t.consumidoDec, t.bloqueConConsumoMin);
   return t;
 }

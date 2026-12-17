@@ -34,6 +34,18 @@ export async function guardarRegistro(
   });
 }
 
+const CLAVE_CAMPO_BASE = "campoBase";
+
+/** Campo base (indicativo del aeródromo habitual); "" si no hay. */
+export async function campoBase(db: BitacoraDB): Promise<string> {
+  return (await db.meta.get(CLAVE_CAMPO_BASE))?.valor ?? "";
+}
+
+export async function guardarCampoBase(db: BitacoraDB, valor: string): Promise<void> {
+  if (valor === "") await db.meta.delete(CLAVE_CAMPO_BASE);
+  else await db.meta.put({ clave: CLAVE_CAMPO_BASE, valor });
+}
+
 /** Catálogo de aviones, por matrícula. */
 export function listarAviones(db: BitacoraDB): Promise<Avion[]> {
   return db.aviones.orderBy("matricula").toArray();

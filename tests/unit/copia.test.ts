@@ -199,7 +199,6 @@ describe("CA-21: archivos no válidos (todo o nada)", () => {
       /cuentahorasInicio: debe ser un número/,
     );
     expect(d({ horaInicio: 900 })).toMatch(/horaInicio: debe ser texto/);
-    expect(d({ consumidoL: null })).toMatch(/consumidoL: falta/);
   });
   it("un registro que no es un objeto", () => {
     const c = {

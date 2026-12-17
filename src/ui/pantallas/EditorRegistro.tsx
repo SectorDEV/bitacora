@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { BitacoraDB, Avion } from "../../data/db";
 import {
   borrarRegistro,
+  campoBase,
   guardarRegistro,
   listarAviones,
   ultimoAvion,
@@ -9,10 +10,12 @@ import {
 } from "../../data/repositorio";
 import {
   calculoVivo,
+  cambiarHora,
   construirRegistro,
   cuentahorasATexto,
+  cuentahorasFinSugerido,
   formularioDesdeRegistro,
-  formularioVacio,
+  formularioNuevo,
   validarFormulario,
   type CampoFormulario,
   type FormularioRegistro,
@@ -23,12 +26,6 @@ import { hoyLocal } from "../fecha";
 import { nuevoId } from "../id";
 
 const NUEVO = "__nuevo__";
-const CAMPOS_HORA: CampoFormulario[] = [
-  "horaInicio",
-  "horaDespegue",
-  "horaAterrizaje",
-  "horaFin",
-];
 
 interface Props {
   db: BitacoraDB;
@@ -41,8 +38,8 @@ interface Props {
 export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
   const editando = original !== undefined;
   const hoy = hoyLocal();
-  const [form, setForm] = useState<FormularioRegistro>(() =>
-    original ? formularioDesdeRegistro(original) : formularioVacio(hoy),
+  const [form, setFormCrudo] = useState<FormularioRegistro>(() =>
+    original ? formularioDesdeRegistro(original) : formularioNuevo(hoy),
   );
   const [aviones, setAviones] = useState<Avion[]>([]);
   const [avionNuevo, setAvionNuevo] = useState(editando);
@@ -92,8 +89,10 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
     else cerrar();
   }
   // "Detalles (opcional)" va plegado por defecto; se abre solo si el registro ya tiene alguno.
+  // Un vuelo nuevo ya lleva tipo "local" y el campo base, pero sigue plegado.
   const [detallesAbiertos, setDetallesAbiertos] = useState(
     () =>
+      editando &&
       !!(
         form.tipoVuelo ||
         form.aerodromoSalida ||
@@ -126,6 +125,15 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
       }
       const lista = await listarAviones(db);
       setAviones(lista);
+      // Campo base (Ajustes): salida y llegada por defecto, salvo que ya se hayan tocado.
+      const base = await campoBase(db);
+      if (base) {
+        setForm((f) => ({
+          ...f,
+          aerodromoSalida: f.aerodromoSalida || base,
+          aerodromoLlegada: f.aerodromoLlegada || base,
+        }));
+      }
       const ultimo = await ultimoAvion(db);
       if (ultimo) {
         const inicio = await propuestaInicio(ultimo.matricula);
@@ -141,8 +149,41 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
     })();
   }, []);
 
+  // El cuentahoras final se calcula solo (inicial + bloque) hasta que el usuario lo escribe.
+  // Al editar un registro guardado ya viene escrito: no se recalcula. Se recalcula dentro de
+  // cada cambio del formulario (no en un efecto aparte): así nunca llega tarde ni pisa lo
+  // que el usuario acaba de escribir.
+  const [, setFinManualEstado] = useState(editando);
+  const finManualRef = useRef(editando);
+  const setFinManual = (v: boolean) => {
+    finManualRef.current = v;
+    setFinManualEstado(v);
+  };
+  const setForm = (cambio: (f: FormularioRegistro) => FormularioRegistro) =>
+    setFormCrudo((anterior) => {
+      const f = cambio(anterior);
+      if (finManualRef.current) return f;
+      const sugerido = cuentahorasFinSugerido(f);
+      return sugerido !== null && sugerido !== f.cuentahorasFin ? { ...f, cuentahorasFin: sugerido } : f;
+    });
+
   function cambiar(campo: keyof FormularioRegistro, valor: string) {
-    setForm((f) => ({ ...f, [campo]: valor }));
+    // Antes de tocar el formulario: Preact calcula el nuevo estado al momento, no al pintar.
+    if (campo === "cuentahorasFin") {
+      const vacio = valor.trim() === "";
+      setFinManual(!vacio); // vaciarlo vuelve a activar el cálculo en el siguiente cambio de horas
+      if (vacio) {
+        setFormCrudo((f) => ({ ...f, cuentahorasFin: "" })); // se queda vacío mientras escribe
+        setTocados((t) => new Set(t).add(campo));
+        return;
+      }
+    }
+    if (!editando && (campo === "horaInicio" || campo === "horaDespegue" || campo === "horaAterrizaje")) {
+      // Se copia la hora a las siguientes (y ellas cuentan como tocadas, para validarlas).
+      setForm((f) => cambiarHora(f, campo, valor));
+    } else {
+      setForm((f) => ({ ...f, [campo]: valor }));
+    }
     setTocados((t) => new Set(t).add(campo));
     if (campo === "cuentahorasInicio") setInicioManual(true);
   }
@@ -215,10 +256,10 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
 
   const ver = (campo: CampoFormulario) =>
     intentado || tocados.has(campo) ? errores[campo] : undefined;
+  // El aviso de orden de horas espera a que el usuario toque el apagado (o intente guardar):
+  // al escribir el encendido, las demás horas se copian iguales y aún no son un error.
   const errorHoras =
-    intentado || CAMPOS_HORA.some((c) => tocados.has(c))
-      ? errores.horas
-      : undefined;
+    intentado || tocados.has("horaFin") ? errores.horas : undefined;
   const seleccion = avionNuevo
     ? NUEVO
     : aviones.some((a) => a.matricula === form.matricula)
@@ -310,7 +351,7 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
           </>
         )}
 
-        <Campo etiqueta="Hora de inicio" error={ver("horaInicio")}>
+        <Campo etiqueta="Hora de encendido" error={ver("horaInicio")}>
           <input
             type="time"
             value={form.horaInicio}
@@ -354,7 +395,7 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
             </Campo>
           </>
         )}
-        <Campo etiqueta="Hora de fin" error={ver("horaFin") ?? errorHoras}>
+        <Campo etiqueta="Hora de apagado" error={ver("horaFin") ?? errorHoras}>
           <input
             type="time"
             value={form.horaFin}
@@ -381,7 +422,7 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
             />
           </Campo>
         )}
-        <Campo etiqueta="Consumido (L)" error={ver("consumidoL")}>
+        <Campo etiqueta="Consumido (L, opcional)" error={ver("consumidoL")}>
           <input
             type="text"
             inputMode="decimal"

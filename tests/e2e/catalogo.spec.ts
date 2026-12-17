@@ -39,11 +39,11 @@ test("catálogo de aviones: añadir, usar, renombrar y borrar sin tocar los regi
   await page.getByRole("button", { name: "Registrar el primer vuelo" }).click();
   await page.locator("form select").first().selectOption("EC-ABC");
   await page.getByLabel("Fecha").fill("2026-03-14");
-  await page.getByLabel("Hora de inicio").fill("10:00");
+  await page.getByLabel("Hora de encendido").fill("10:00");
   await page.getByLabel("Cuentahoras de inicio").fill("1234,5");
   await page.getByLabel("Hora de despegue").fill("10:12");
   await page.getByLabel("Hora de aterrizaje").fill("11:27");
-  await page.getByLabel("Hora de fin", { exact: true }).fill("11:35");
+  await page.getByLabel("Hora de apagado", { exact: true }).fill("11:35");
   await page.getByLabel("Cuentahoras de fin").fill("1235,9");
   await page.getByLabel("Consumido").fill("28,0");
   await page.getByRole("button", { name: "Guardar vuelo" }).click();

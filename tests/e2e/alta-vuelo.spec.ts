@@ -5,11 +5,11 @@ async function rellenarEjemplo1(page: Page) {
   await page.getByLabel("Fecha").fill("2026-03-14");
   await page.getByLabel("Modelo").fill("Cessna 172");
   await page.getByLabel("Matrícula").fill("ec-abc");
-  await page.getByLabel("Hora de inicio").fill("10:00");
+  await page.getByLabel("Hora de encendido").fill("10:00");
   await page.getByLabel("Cuentahoras de inicio").fill("1234,5");
   await page.getByLabel("Hora de despegue").fill("10:12");
   await page.getByLabel("Hora de aterrizaje").fill("11:27");
-  await page.getByLabel("Hora de fin", { exact: true }).fill("11:35");
+  await page.getByLabel("Hora de apagado", { exact: true }).fill("11:35");
   await page.getByLabel("Cuentahoras de fin").fill("1235.9"); // el punto también vale
   await page.getByLabel("Repostado").fill("40,0");
   await page.getByLabel("Consumido").fill("28,0");
@@ -42,7 +42,7 @@ test("registrar un vuelo en un móvil de 390x844, verlo en la lista y en los tot
 
   // 2. La fecha de hoy viene por defecto y los campos usan el teclado adecuado
   await expect(page.getByLabel("Fecha")).toHaveValue(/^\d{4}-\d{2}-\d{2}$/);
-  await expect(page.getByLabel("Hora de inicio")).toHaveAttribute(
+  await expect(page.getByLabel("Hora de encendido")).toHaveAttribute(
     "type",
     "time",
   );
@@ -145,9 +145,9 @@ test("la app funciona sin conexión: abrir, leer y registrar (CA-10)", async ({
     .getByRole("button", { name: "Mantenimiento", exact: true })
     .click();
   await page.getByLabel("Fecha").fill("2026-03-20");
-  await page.getByLabel("Hora de inicio").fill("09:00");
+  await page.getByLabel("Hora de encendido").fill("09:00");
   await page.getByLabel("Cuentahoras de inicio").fill("1235,9");
-  await page.getByLabel("Hora de fin", { exact: true }).fill("09:25");
+  await page.getByLabel("Hora de apagado", { exact: true }).fill("09:25");
   await page.getByLabel("Cuentahoras de fin").fill("1236,3");
   await page.getByLabel("Consumido").fill("6,0");
   await expect(page.locator("[data-test=bloque]")).toHaveText("0:25");

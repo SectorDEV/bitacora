@@ -44,5 +44,6 @@ export function consumoDesde(litrosDec: number, bloque: number | null): number |
 
 /** Consumo en L/h de un registro; null si no se puede calcular. */
 export function consumoLh(reg: Registro): number | null {
+  if (reg.consumidoL === undefined) return null; // sin consumo anotado
   return consumoDesde(aDecimas(reg.consumidoL), bloqueMin(reg));
 }

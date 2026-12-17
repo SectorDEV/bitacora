@@ -68,6 +68,14 @@ export function formularioVacio(hoy: string, tipo: FormularioRegistro["tipo"] = 
   };
 }
 
+/**
+ * Formulario de un vuelo nuevo: tipo de vuelo "local" y, si hay campo base, ese aeródromo
+ * como salida y llegada (el usuario puede cambiarlos).
+ */
+export function formularioNuevo(hoy: string, campoBase = ""): FormularioRegistro {
+  return { ...formularioVacio(hoy), tipoVuelo: "local", aerodromoSalida: campoBase, aerodromoLlegada: campoBase };
+}
+
 /** Número guardado (1235.9) -> texto para el campo, con coma ("1235,9"). */
 export function cuentahorasATexto(valor: number): string {
   return formatearCuentahoras(aDecimas(valor));
@@ -128,8 +136,8 @@ export function validarFormulario(f: FormularioRegistro, hoy: string): Resultado
   }
 
   if (esVuelo && f.repostadoL.trim() && parsearConTope(f.repostadoL, MAX_LITROS_DEC) === null) errores.repostadoL = MSG_LITROS;
-  if (!f.consumidoL.trim()) errores.consumidoL = "Falta el consumo.";
-  else if (parsearConTope(f.consumidoL, MAX_LITROS_DEC) === null) errores.consumidoL = MSG_LITROS;
+  // El consumo es opcional: vacío es válido.
+  if (f.consumidoL.trim() && parsearConTope(f.consumidoL, MAX_LITROS_DEC) === null) errores.consumidoL = MSG_LITROS;
 
   // E9: observaciones demasiado largas.
   if (f.observaciones.trim().length > MAX_OBSERVACIONES) {
@@ -223,13 +231,51 @@ export function calculoVivo(f: FormularioRegistro): CalculoVivo {
   const ini = parsearCuentahoras(f.cuentahorasInicio);
   const fin = parsearCuentahoras(f.cuentahorasFin);
   const dec = ini !== null && fin !== null && fin >= ini ? fin - ini : null;
-  const litros = parsearCuentahoras(f.consumidoL);
+  const litros = f.consumidoL.trim() ? parsearCuentahoras(f.consumidoL) : null;
   return {
     bloque: textoDuracion(bloque),
     vuelo: textoDuracion(vuelo),
     cuentahoras: dec === null ? "—" : textoCuentahoras(dec),
     consumo: textoConsumo(litros === null ? null : consumoDesde(litros, bloque)),
   };
+}
+
+type CampoHoraForm = "horaInicio" | "horaDespegue" | "horaAterrizaje" | "horaFin";
+
+/** Horas que siguen a cada una en el orden del vuelo: encendido, despegue, aterrizaje, apagado. */
+const HORAS_SIGUIENTES: Record<CampoHoraForm, CampoHoraForm[]> = {
+  horaInicio: ["horaDespegue", "horaAterrizaje", "horaFin"],
+  horaDespegue: ["horaAterrizaje", "horaFin"],
+  horaAterrizaje: ["horaFin"],
+  horaFin: [],
+};
+
+/**
+ * Cambia una hora y la copia a las siguientes para ahorrar tecleo (encendido -> despegue,
+ * aterrizaje y apagado; despegue -> aterrizaje y apagado; aterrizaje -> apagado).
+ * Solo se copia donde la hora siguiente está vacía o aún vale lo mismo que la hora que
+ * se cambia: lo que el usuario ya ajustó a mano no se pisa.
+ */
+export function cambiarHora(f: FormularioRegistro, campo: CampoHoraForm, valor: string): FormularioRegistro {
+  const antes = f[campo];
+  const nuevo: FormularioRegistro = { ...f, [campo]: valor };
+  for (const siguiente of HORAS_SIGUIENTES[campo]) {
+    if (f[siguiente] === "" || f[siguiente] === antes) nuevo[siguiente] = valor;
+  }
+  return nuevo;
+}
+
+/**
+ * Cuentahoras final propuesto: el inicial + el tiempo de bloque (apagado - encendido), con
+ * 0,1 h = 6 min y redondeo a la décima más cercana. null si faltan datos o la hora final es
+ * anterior a la inicial.
+ */
+export function cuentahorasFinSugerido(f: FormularioRegistro): string | null {
+  const ini = parsearConTope(f.cuentahorasInicio, MAX_CUENTAHORAS_DEC);
+  const a = horaAMinutos(f.horaInicio);
+  const b = horaAMinutos(f.horaFin);
+  if (ini === null || a === null || b === null || b < a) return null;
+  return formatearCuentahoras(ini + Math.round((b - a) / 6));
 }
 
 /** Rellena el formulario con un registro guardado, para editarlo. */
@@ -243,7 +289,7 @@ export function formularioDesdeRegistro(r: Registro): FormularioRegistro {
     cuentahorasInicio: cuentahorasATexto(r.cuentahorasInicio),
     horaFin: r.horaFin,
     cuentahorasFin: cuentahorasATexto(r.cuentahorasFin),
-    consumidoL: litros(r.consumidoL),
+    consumidoL: r.consumidoL === undefined ? "" : litros(r.consumidoL),
     observaciones: r.observaciones ?? "",
   };
   if (r.tipo === "mantenimiento") {
@@ -294,18 +340,19 @@ export function construirRegistro(f: FormularioRegistro, id: string, ahora: stri
     cuentahorasInicio: numero(f.cuentahorasInicio),
     horaFin: hora(f.horaFin),
     cuentahorasFin: numero(f.cuentahorasFin),
-    consumidoL: numero(f.consumidoL),
     creadoEn,
     actualizadoEn: ahora,
   };
   const observaciones = f.observaciones.trim();
+  const conConsumo = f.consumidoL.trim() ? { consumidoL: numero(f.consumidoL) } : {};
   if (f.tipo === "mantenimiento") {
-    const mant: Mantenimiento = { ...comun, tipo: "mantenimiento" };
+    const mant: Mantenimiento = { ...comun, ...conConsumo, tipo: "mantenimiento" };
     if (observaciones) mant.observaciones = observaciones;
     return mant;
   }
   const vuelo: Vuelo = {
     ...comun,
+    ...conConsumo,
     tipo: "vuelo",
     horaDespegue: hora(f.horaDespegue),
     horaAterrizaje: hora(f.horaAterrizaje),

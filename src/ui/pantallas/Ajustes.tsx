@@ -8,6 +8,7 @@ import {
 import { crearCopia, validarCopia } from "../../domain/copia";
 import { aCsv } from "../../domain/csv";
 import { leerCsv } from "../../domain/importacion";
+import { CampoBase } from "../componentes/CampoBase";
 import { CatalogoAviones } from "../componentes/CatalogoAviones";
 import { descargar } from "../descarga";
 import { hoyLocal } from "../fecha";
@@ -190,6 +191,8 @@ export function Ajustes({ db }: { db: BitacoraDB }) {
           seguridad de vez en cuando.
         </p>
       </section>
+
+      <CampoBase db={db} />
 
       <CatalogoAviones key={versionCatalogo} db={db} />
 

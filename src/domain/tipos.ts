@@ -1,0 +1,37 @@
+// Tipos del registro (SPEC 3.1). Aquí los datos tienen el formato "legible"
+// con el que se guardan: horas "HH:mm" y cuentahoras/litros como números
+// decimales (1234.5). Los enteros (minutos y décimas) solo existen dentro de
+// las funciones de cálculo.
+
+export type TipoVuelo = "local" | "travesía" | "instrucción" | "otro";
+
+interface RegistroBase {
+  id: string;
+  fecha: string; // AAAA-MM-DD
+  avion: string;
+  matricula: string;
+  horaInicio: string; // "HH:mm"
+  cuentahorasInicio: number;
+  horaFin: string;
+  cuentahorasFin: number;
+  consumidoL: number;
+  observaciones?: string;
+  creadoEn: string;
+  actualizadoEn: string;
+}
+
+export interface Vuelo extends RegistroBase {
+  tipo: "vuelo";
+  tipoVuelo?: TipoVuelo;
+  aerodromoSalida?: string;
+  aerodromoLlegada?: string;
+  repostadoL?: number;
+  horaDespegue: string;
+  horaAterrizaje: string;
+}
+
+export interface Mantenimiento extends RegistroBase {
+  tipo: "mantenimiento";
+}
+
+export type Registro = Vuelo | Mantenimiento;

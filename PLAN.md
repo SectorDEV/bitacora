@@ -102,7 +102,7 @@ Estado: `[ ]` pendiente, `[x]` terminada.
 | # | Estado | Iteración | Terminada cuando |
 |---|---|---|---|
 | 0 | [x] | Esqueleto: Vite, TypeScript, Preact, Vitest, Playwright, manifiesto y service worker | `npm test` pasa con un test trivial y `npm run build` genera la PWA |
-| 1 | [ ] | Dominio: tiempo, cuentahoras y cálculos por registro | CA-01, CA-02 y CA-12 pasan como unitarios |
+| 1 | [x] | Dominio: tiempo, cuentahoras y cálculos por registro | CA-01, CA-02 y CA-12 pasan como unitarios |
 | 2 | [ ] | Dominio: totales y filtro | CA-03, CA-13, CA-14 y la lógica de CA-24 |
 | 3 | [ ] | Dominio: validaciones y avisos | CA-04 a CA-09, CA-07 y los límites de CA-23 |
 | 4 | [ ] | Almacenamiento: IndexedDB, esquema 1, catálogo y migraciones | CA-11 y CA-17 a nivel de datos, y test de migración |

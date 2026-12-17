@@ -136,3 +136,25 @@ Cobertura: los 36 criterios del SPEC están asignados a alguna iteración. CA-23
 - Datos guardados con los valores legibles del SPEC; los enteros solo existen dentro de `domain`.
 - El esqueleto se crea en la raíz de `Bitacora`, junto a `SPEC.md`.
 - Playwright se incluye como dependencia desde la iteración 0. Los E2E usan el Chrome ya instalado (`channel: "chrome"`), así que no hace falta descargar su navegador (unos cientos de MB).
+
+## 8. Pendiente tras la revisión completa (2026-12-17)
+
+Tres revisores (cálculos, cumplimiento del SPEC y prueba en móvil) repasaron toda la app. Lo grave y lo medio tiene su plan aparte; aquí queda lo **leve**, sin hacer. Estado: `[ ]` pendiente.
+
+- [ ] Los aeródromos no se pasan a mayúsculas al guardar (solo la matrícula, por SPEC 3.1): se guarda "lecu" y la lista muestra "lecu → —".
+- [ ] Totales permite avanzar a meses y años futuros sin límite.
+- [ ] Importar CSV: "travesia" sin tilde se rechaza con un mensaje genérico que no dice qué valores valen (`local`, `travesía`, `instrucción`, `otro`).
+- [ ] Exportar CSV o JSON con 0 registros crea un archivo vacío y dice "creado con 0 registros" sin avisar.
+- [ ] Gráfico "Horas por avión": una matrícula larga se corta por la izquierda.
+- [ ] Tras importar o restaurar, el formulario nuevo no propone avión ni cuentahoras de inicio (el "último avión" solo se guarda al guardar un vuelo).
+- [ ] CSV: un `\r\n` dentro de las observaciones vuelve como `\n` al importar (CA-30 pide valores idénticos), y un `\r` suelto no cuenta como salto de línea.
+- [ ] CSV: un texto que empieza por `=`, `+`, `-` o `@` se exporta tal cual y Excel puede evaluarlo como fórmula. Decidir con el usuario: neutralizarlo rompería el ida y vuelta exacto de CA-30 salvo que la importación lo deshaga.
+- [ ] `consumoDesde` devuelve negativos con litros o bloque negativos; hoy lo impide la validación, pero `consumoPorRegistro` los dibujaría. Proteger o documentar.
+- [ ] El consumo medio sube con registros de bloque 0 (sus litros suman, sus minutos no). Es lo que dice el SPEC; anotar como decisión de diseño o preguntar.
+- [ ] `validacion.ts` conserva el comentario de "versión parcial de la iteración 1" y un `validar()` que solo sirve para el orden de horas; el resto de reglas vive en `formulario.ts`. Actualizar el comentario o unificar, como prevé la sección 4.
+- [ ] Columnas calculadas del CSV con registros inválidos (negativos o `NaN`); no ocurre con datos validados.
+- [ ] `Graficos.tsx` evalúa `filtroVigente` con `registros=[]` en el primer render; sin efecto visible (la guarda lo evita).
+- [ ] Tests de bordes que faltan: `00:00`–`00:00`, `23:59` como fin, `inicio = despegue`, `despegue = aterrizaje`; A1 con bloque 0; más de 30 registros con filtro y empates de hora; `desplazarMes` en bordes de año; 29/02; totales de más de 1000 h; `repostado_l` 0,0 frente a vacío en el ida y vuelta del CSV.
+- [ ] Esta tabla de iteraciones está desactualizada: las iteraciones 3 a 6 figuran `[ ]` aunque su contenido está hecho, y la sección 2 menciona `ui/estado.ts` y una migración v1 a v2 con test que no existe (solo hay esquema 1).
+- Nota (sin acción): el botón "Nuevo" es un "+" flotante, como se pidió; el SPEC dice "Nuevo". El CSV se exporta en orden cronológico ascendente, que el SPEC no fija.
+

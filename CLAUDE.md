@@ -1,0 +1,4 @@
+- Mantén todos los datos en el dispositivo; nunca los envíes a ningún sitio, salvo cuando el usuario exporte un archivo.
+- Guarda las lecturas del cuentahoras con un decimal, acepta `,` o `.` al escribirlas y muéstralas con `,`.
+- Convierte los valores del cuentahoras a `h:mm`, donde 0,1 h equivale exactamente a 6 minutos.
+- Da formato a las duraciones como `h:mm`, con los minutos siempre con dos cifras.

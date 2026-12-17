@@ -13,13 +13,16 @@ npx vitest run tests/unit/arquitectura.test.ts    # un solo archivo
 npx vitest run -t "parte del nombre del test"     # un solo test por nombre
 npm run typecheck                                 # tsc --noEmit
 npm run build                                     # typecheck + vite build
-npm run test:e2e                                  # Playwright (compila y sirve en :4173, viewport 360×800)
+npm run test:e2e                                  # Playwright (compila y sirve en :4173, móvil 390×844)
 ```
 
 Trampas:
 
 - El service worker solo existe en la versión compilada. Instalación y modo offline se prueban con `npm run build` + `npm run preview`, nunca con `dev`.
-- Playwright necesita su navegador la primera vez: `npx playwright install chromium`.
+- Playwright usa el Chrome instalado en el equipo (`channel: "chrome"`), sin descargar nada. Sin Chrome, o para usar el Chromium de Playwright: `npx playwright install chromium` y `PW_NAVEGADOR=chromium npm run test:e2e`.
+- Los tests E2E van de uno en uno (`workers: 1`): el de actualización modifica `dist/sw.js` para simular una versión nueva.
+- El service worker usa `registerType: "prompt"`: la app avisa y el usuario decide cuándo actualizar (`AvisoPwa.tsx`).
+- Los iconos salen de `public/icon.svg` y `public/icon-maskable.svg`; los PNG se generaron con `qlmanage -t -s 512` y `sips -z` (macOS). Si cambias el SVG, regenera los PNG.
 - No hay linter ni formateador.
 
 ## Decisiones que no se ven en el código

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Bitácora</title>
+  <rect width="512" height="512" rx="112" fill="#1d4ed8"/>
+  <g fill="#ffffff">
+    <!-- fuselaje -->
+    <rect x="234" y="84" width="44" height="316" rx="22"/>
+    <!-- alas -->
+    <polygon points="256,200 436,304 436,342 256,292 76,342 76,304"/>
+    <!-- cola -->
+    <polygon points="256,356 344,408 344,436 256,410 168,436 168,408"/>
+  </g>
+</svg>

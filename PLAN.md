@@ -93,7 +93,7 @@ La fecha de hoy se pasa como argumento (regla E7) para que los tests no dependan
   - `0:40 + 0:50 = 1:30`, bloque 0 y periodo sin registros.
   - Ida y vuelta del CSV (CA-30).
   - Migraciones con `fake-indexeddb`: base en la versión 1 con datos, abrir con la versión 2 y comprobar que no se pierde nada.
-- **Extremo a extremo (Playwright)**, con un móvil de 360×800 contra `vite build` + `vite preview` (el service worker solo existe en la versión compilada):
+- **Extremo a extremo (Playwright)**, con un móvil de 390×844 contra `vite build` + `vite preview` (el service worker solo existe en la versión compilada):
   1. Abrir la app y pulsar "Nuevo".
   2. Rellenar el ejemplo 1 y comprobar el cálculo en vivo (`1:35`, `1:15`, `1,4 h (1:24)`, `17,7 L/h`) y el aviso A1.
   3. Guardar y ver el vuelo en la lista y el total de marzo.
@@ -123,7 +123,7 @@ Estado: `[ ]` pendiente, `[x]` terminada.
 | 7 | [x] | Gráficos | CA-25 a CA-29 |
 | 8 | [x] | Exportar CSV, copia JSON y restaurar | CA-18 a CA-21 y CA-36 |
 | 9 | [x] | Importar CSV | CA-30 a CA-35 |
-| 10 | [ ] | Pulido PWA: offline, instalación y 360 px | CA-10 y CA-22 |
+| 10 | [x] | Pulido PWA: iconos, aviso de versión nueva, offline y E2E a 390×844 | CA-10 y CA-22 |
 
 Cobertura: los 36 criterios del SPEC están asignados a alguna iteración. CA-23 (campos opcionales del vuelo) se completa en la iteración 5 en pantalla y CA-16 (confirmar el borrado) en la iteración 5 también.
 
@@ -132,4 +132,4 @@ Cobertura: los 36 criterios del SPEC están asignados a alguna iteración. CA-23
 - Stack A, con Preact y sin librería de gráficos.
 - Datos guardados con los valores legibles del SPEC; los enteros solo existen dentro de `domain`.
 - El esqueleto se crea en la raíz de `Bitacora`, junto a `SPEC.md`.
-- Playwright se incluye como dependencia desde la iteración 0, pero la descarga del navegador (unos cientos de MB) se hace en la iteración 5, cuando hace falta el primer test E2E.
+- Playwright se incluye como dependencia desde la iteración 0. Los E2E usan el Chrome ya instalado (`channel: "chrome"`), así que no hace falta descargar su navegador (unos cientos de MB).

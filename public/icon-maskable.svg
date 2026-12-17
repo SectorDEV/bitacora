@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Bitácora (maskable)</title>
+  <!-- Fondo a sangre y avión dentro del 80 % central: el sistema recorta el icono a su forma. -->
+  <rect width="512" height="512" fill="#1d4ed8"/>
+  <g fill="#ffffff" transform="translate(256 256) scale(0.72) translate(-256 -256)">
+    <rect x="234" y="84" width="44" height="316" rx="22"/>
+    <polygon points="256,200 436,304 436,342 256,292 76,342 76,304"/>
+    <polygon points="256,356 344,408 344,436 256,410 168,436 168,408"/>
+  </g>
+</svg>

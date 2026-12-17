@@ -1,0 +1,48 @@
+// Validaciones (SPEC 5). Versión parcial de la iteración 1: solo las reglas que
+// impiden cálculos absurdos (E3, E4 y la parte de "negativo" de E6). La
+// iteración 3 añade el resto (E1, E2, E5, E7–E9, decimales de E6 y el aviso A1).
+import { horaAMinutos } from "./tiempo";
+import type { Registro } from "./tipos";
+
+export interface ErrorValidacion {
+  codigo: "E3" | "E4" | "E6";
+  campo: string;
+  mensaje: string;
+}
+
+const NOTA_MEDIANOCHE = "Los vuelos no cruzan la medianoche.";
+
+export function validar(reg: Registro): ErrorValidacion[] {
+  const errores: ErrorValidacion[] = [];
+  const inicio = horaAMinutos(reg.horaInicio);
+  const fin = horaAMinutos(reg.horaFin);
+
+  if (reg.tipo === "vuelo") {
+    const despegue = horaAMinutos(reg.horaDespegue);
+    const aterrizaje = horaAMinutos(reg.horaAterrizaje);
+    // Si alguna hora no es válida es un E2 (iteración 3): aquí no se compara.
+    if (inicio !== null && despegue !== null && aterrizaje !== null && fin !== null) {
+      if (!(inicio <= despegue && despegue < aterrizaje && aterrizaje <= fin)) {
+        errores.push({
+          codigo: "E3",
+          campo: "horas",
+          mensaje: `Debe cumplirse inicio ≤ despegue < aterrizaje ≤ fin. ${NOTA_MEDIANOCHE}`,
+        });
+      }
+    }
+    if (reg.repostadoL !== undefined && reg.repostadoL < 0) {
+      errores.push({ codigo: "E6", campo: "repostadoL", mensaje: "Los litros no pueden ser negativos." });
+    }
+  } else if (inicio !== null && fin !== null && !(inicio < fin)) {
+    errores.push({
+      codigo: "E4",
+      campo: "horas",
+      mensaje: `La hora de fin debe ser posterior a la de inicio. ${NOTA_MEDIANOCHE}`,
+    });
+  }
+
+  if (reg.consumidoL < 0) {
+    errores.push({ codigo: "E6", campo: "consumidoL", mensaje: "Los litros no pueden ser negativos." });
+  }
+  return errores;
+}

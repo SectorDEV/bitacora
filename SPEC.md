@@ -217,6 +217,7 @@ Navegación inferior con cuatro pestañas: Vuelos, Totales, Gráficos y Ajustes.
 - **Cálculo en vivo**: mientras se escribe, se muestran bloque, vuelo, cuentahoras (con equivalente h:mm) y consumo horario.
 - Los errores aparecen junto al campo y los avisos en un bloque aparte.
 - Guardar vuelve a la lista.
+- **Pizarra** (solo en memoria): un botón "Pizarra" en el formulario abre una pantalla en blanco, de unos 3000 px de alto, para anotar a mano (QNH, código de transponder, etc.). Con un dedo (o ratón o lápiz) se dibuja; con dos dedos se desplaza arriba y abajo. El botón "← Registro" vuelve al formulario sin perder nada, y desde él se puede reabrir la pizarra con su contenido. El botón "Borrar" de la pizarra pide confirmación y la deja en blanco. También se borra al **guardar** el vuelo. Salir sin guardar no la borra. Atrás en el móvil cierra la pizarra y vuelve al formulario. Su contenido no se guarda en IndexedDB, ni va a las copias o exportaciones, y se pierde si se recarga o cierra la app.
 
 ### 6.3 Totales
 
@@ -347,6 +348,7 @@ Cada criterio se puede comprobar a mano.
 | CA-34 | Un CSV cuyas columnas calculadas tienen valores incorrectos se importa igualmente, y los valores mostrados en la app son los recalculados |
 | CA-35 | Un CSV sin la columna `matricula` muestra un error que nombra la columna y no importa nada |
 | CA-36 | Con un filtro de avión activo, exportar el CSV y la copia JSON incluye todos los registros |
+| CA-37 | En el formulario, el botón Pizarra abre una pantalla en blanco donde se dibuja con el dedo; "← Registro" vuelve al formulario con los datos intactos y reabrir la pizarra muestra los trazos. "Borrar" pide confirmación y la deja en blanco. Guardar el vuelo la borra; volver sin guardar no. Recargar la app la deja en blanco |
 
 ## 10. Fuera de alcance de la versión 1
 

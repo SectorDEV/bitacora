@@ -22,8 +22,10 @@ import {
 } from "../../domain/formulario";
 import { TIPOS_VUELO, type Registro } from "../../domain/tipos";
 import { Campo } from "../componentes/Campo";
+import { Pizarra } from "../componentes/Pizarra";
 import { hoyLocal } from "../fecha";
 import { nuevoId } from "../id";
+import { borrarPizarra } from "../pizarra";
 
 const NUEVO = "__nuevo__";
 
@@ -59,10 +61,23 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
   const alTerminarRef = useRef(alTerminar);
   alTerminarRef.current = alTerminar;
   const escuchando = useRef(true);
+  // La pizarra se abre encima del formulario, que sigue montado con todo lo escrito. Atrás la cierra.
+  const [pizarraAbierta, setPizarraAbierta] = useState(false);
+  const pizarraRef = useRef(false);
+  pizarraRef.current = pizarraAbierta;
+  const ignorarAtras = useRef(false);
 
   useEffect(() => {
     history.pushState({ bitacora: "editor" }, "");
     const alRetroceder = () => {
+      if (ignorarAtras.current) {
+        ignorarAtras.current = false;
+        return;
+      }
+      if (pizarraRef.current) {
+        setPizarraAbierta(false);
+        return;
+      }
       if (!escuchando.current) return;
       if (hayCambiosRef.current) {
         history.pushState({ bitacora: "editor" }, ""); // nos quedamos aquí y preguntamos
@@ -83,6 +98,17 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
       if (history.state?.bitacora === "editor") history.back();
     }
     alTerminar();
+  }
+  function abrirPizarra() {
+    history.pushState({ bitacora: "pizarra" }, "");
+    setPizarraAbierta(true);
+  }
+  function cerrarPizarra() {
+    if (history.state?.bitacora === "pizarra") {
+      ignorarAtras.current = true;
+      history.back();
+    }
+    setPizarraAbierta(false);
   }
   function pedirSalir() {
     if (hayCambios) setConfirmandoSalida(true);
@@ -227,6 +253,7 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
         original?.creadoEn,
       );
       await guardarRegistro(db, registro, original);
+      borrarPizarra(); // la pizarra solo vale para este vuelo
       cerrar();
     } catch {
       setFallo("No se ha podido guardar. Inténtalo de nuevo.");
@@ -268,9 +295,15 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
 
   return (
     <main>
-      <button type="button" class="volver" onClick={pedirSalir}>
-        ← Volver
-      </button>
+      {pizarraAbierta && <Pizarra alVolver={cerrarPizarra} />}
+      <div class="cabecera-editor">
+        <button type="button" class="volver" onClick={pedirSalir}>
+          ← Volver
+        </button>
+        <button type="button" class="accion-pizarra" onClick={abrirPizarra}>
+          Pizarra
+        </button>
+      </div>
       {confirmandoSalida && (
         <section
           class="confirmacion"

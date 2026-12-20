@@ -97,3 +97,13 @@ input, select, textarea { width: 100%; min-height: 44px; padding: 10px; font: in
 .detalles[open] summary { border-bottom: 1px solid var(--borde); margin-bottom: 12px; }
 .detalles .formulario { padding-bottom: 12px; }
 .fila-ruta { color: #475569; font-size: .85rem; }
+
+.cabecera-editor { display: flex; align-items: center; justify-content: space-between; }
+.accion-pizarra { min-height: 44px; padding: 10px 16px; font: inherit; font-weight: 600; color: var(--azul); background: #fff; border: 1px solid var(--azul); border-radius: 8px; }
+.pizarra { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: var(--fondo); }
+.pizarra-barra { display: flex; align-items: center; justify-content: space-between; padding: 4px 16px; }
+.pizarra-barra .borrar:disabled { opacity: .4; }
+.pizarra > .confirmacion { margin: 0 16px 8px; }
+.pizarra-zona { flex: 1; overflow-y: auto; overscroll-behavior: contain; background: #fff; border-top: 1px solid var(--borde); border-bottom: 1px solid var(--borde); }
+.pizarra-lienzo { display: block; width: 100%; touch-action: none; cursor: crosshair; }
+.pizarra-ayuda { margin: 0; padding: 6px 16px calc(6px + env(safe-area-inset-bottom)); font-size: .8rem; color: #475569; text-align: center; }

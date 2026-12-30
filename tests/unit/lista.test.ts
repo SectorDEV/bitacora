@@ -38,9 +38,26 @@ describe("ordenarRecientes", () => {
 
 describe("filaLista", () => {
   it("ejemplo 1: fecha, vuelo, bloque y consumo horario", () => {
-    expect(filaLista(ej1)).toEqual({
+    expect(filaLista(ej1)).toMatchObject({
       id: "1", tipo: "vuelo", fecha: "14/03/2026", matricula: "EC-ABC",
       vuelo: "1:15", bloque: "1:35", consumo: "17,7 L/h", detalle: "",
+    });
+  });
+  it("ficha completa de un vuelo: todos los datos registrados", () => {
+    expect(filaLista({ ...ej1, aterrizajes: 2, observaciones: "Viento cruzado" })).toEqual({
+      id: "1", tipo: "vuelo", fecha: "14/03/2026", matricula: "EC-ABC", avion: "Cessna 172",
+      vuelo: "1:15", bloque: "1:35", consumo: "17,7 L/h", detalle: "",
+      horaInicio: "10:00", horaDespegue: "10:12", horaAterrizaje: "11:27", horaFin: "11:35",
+      cuentahoras: "1234,5 → 1235,9", cuentahorasDif: "1,4 h (1:24)",
+      aterrizajes: "2", repostado: "40,0 L", consumido: "28,0 L", observaciones: "Viento cruzado",
+    });
+  });
+  it("un vuelo sin aterrizajes (anterior a la v2) muestra —", () => {
+    expect(filaLista(ej1).aterrizajes).toBe("—");
+  });
+  it("el mantenimiento no tiene despegue, aterrizaje, aterrizajes ni repostado", () => {
+    expect(filaLista(ej2)).toMatchObject({
+      horaDespegue: "", horaAterrizaje: "", aterrizajes: "", repostado: "", consumido: "6,0 L", observaciones: "",
     });
   });
   it("ejemplo 2: el mantenimiento no tiene tiempo de vuelo (—)", () => {

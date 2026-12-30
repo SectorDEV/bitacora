@@ -126,6 +126,7 @@ const COLUMNA_DE: Record<string, string> = {
   horaAterrizaje: "hora_aterrizaje",
   horaFin: "hora_fin",
   cuentahorasFin: "cuentahoras_fin",
+  aterrizajes: "aterrizajes",
   repostadoL: "repostado_l",
   consumidoL: "consumido_l",
   tipoVuelo: "tipo_vuelo",
@@ -194,6 +195,8 @@ export function leerCsv(texto: string, hoy: string): ResultadoLectura {
       horaAterrizaje: celda("hora_aterrizaje"),
       horaFin: celda("hora_fin"),
       cuentahorasFin: celda("cuentahoras_fin"),
+      // Opcional al importar: los vuelos antiguos no lo tienen y quedan en blanco.
+      aterrizajes: tipo === "vuelo" ? celda("aterrizajes") : "",
       repostadoL: celda("repostado_l"),
       consumidoL: celda("consumido_l"),
       // El tipo de vuelo y los aeródromos solo existen en un vuelo.
@@ -205,7 +208,7 @@ export function leerCsv(texto: string, hoy: string): ResultadoLectura {
 
     const antes = errores.length;
     for (const [campo, motivo] of Object.entries(
-      validarFormulario(formulario, hoy).errores,
+      validarFormulario(formulario, hoy, { aterrizajesOpcionales: true }).errores,
     )) {
       error(COLUMNA_DE[campo] ?? campo, motivo);
     }

@@ -92,8 +92,8 @@ describe("crearCopia", () => {
     expect(c.aviones).toEqual(catalogo);
     expect(c.registros).toHaveLength(3);
   });
-  it("la versión de la copia es la 1, igual que el esquema de la base", async () => {
-    expect(VERSION_COPIA).toBe(1);
+  it("la versión de la copia es la 2, igual que el esquema de la base", async () => {
+    expect(VERSION_COPIA).toBe(2);
     const db = new BitacoraDB("test-version");
     await db.open();
     expect(db.verno).toBe(VERSION_COPIA);

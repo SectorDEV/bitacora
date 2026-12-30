@@ -38,6 +38,7 @@ export interface TextoTotales {
   vuelos: string;
   mantenimientos: string;
   vuelo: string;
+  aterrizajes: string;
   bloque: string;
   cuentahoras: string;
   repostado: string;
@@ -50,6 +51,7 @@ export function textoTotales(t: Totales): TextoTotales {
     vuelos: String(t.vuelos),
     mantenimientos: String(t.mantenimientos),
     vuelo: textoDuracion(t.vueloMin),
+    aterrizajes: String(t.aterrizajes),
     bloque: textoDuracion(t.bloqueMin),
     cuentahoras: textoCuentahoras(t.cuentahorasDec),
     repostado: `${textoLitros(t.repostadoDec)} L`,

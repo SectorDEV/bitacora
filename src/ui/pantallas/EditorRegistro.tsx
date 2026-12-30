@@ -445,6 +445,17 @@ export function EditorRegistro({ db, registro: original, alTerminar }: Props) {
           />
         </Campo>
         {esVuelo && (
+          <Campo etiqueta="Aterrizajes" error={ver("aterrizajes")}>
+            <input
+              type="text"
+              inputMode="numeric"
+              value={form.aterrizajes}
+              placeholder="1"
+              onInput={(e) => cambiar("aterrizajes", e.currentTarget.value)}
+            />
+          </Campo>
+        )}
+        {esVuelo && (
           <Campo etiqueta="Repostado (L, opcional)" error={ver("repostadoL")}>
             <input
               type="text"

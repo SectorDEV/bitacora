@@ -12,7 +12,7 @@ import {
 import { consumoDesde } from "./calculos";
 import { textoConsumo, textoCuentahoras, textoDuracion } from "./formato";
 import { horaAMinutos, minutosAHora } from "./tiempo";
-import { MAX_AERODROMO, TIPOS_VUELO, type Mantenimiento, type Registro, type TipoVuelo, type Vuelo } from "./tipos";
+import { MAX_AERODROMO, MAX_ATERRIZAJES, TIPOS_VUELO, type Mantenimiento, type Registro, type TipoVuelo, type Vuelo } from "./tipos";
 import { avisoA1, validar } from "./validacion";
 
 /** Lo escrito en cada campo, tal cual (texto). */
@@ -27,6 +27,8 @@ export interface FormularioRegistro {
   horaAterrizaje: string;
   horaFin: string;
   cuentahorasFin: string;
+  /** Entero ≥ 1; solo existe en un vuelo. */
+  aterrizajes: string;
   repostadoL: string;
   consumidoL: string;
   /** Detalles (opcionales): el tipo de vuelo y los aeródromos solo existen en un vuelo. */
@@ -59,6 +61,7 @@ export function formularioVacio(hoy: string, tipo: FormularioRegistro["tipo"] = 
     horaAterrizaje: "",
     horaFin: "",
     cuentahorasFin: "",
+    aterrizajes: "",
     repostadoL: "",
     consumidoL: "",
     tipoVuelo: "",
@@ -70,10 +73,10 @@ export function formularioVacio(hoy: string, tipo: FormularioRegistro["tipo"] = 
 
 /**
  * Formulario de un vuelo nuevo: tipo de vuelo "local" y, si hay campo base, ese aeródromo
- * como salida y llegada (el usuario puede cambiarlos).
+ * como salida y llegada (el usuario puede cambiarlos). Lleva 1 aterrizaje, lo más habitual.
  */
 export function formularioNuevo(hoy: string, campoBase = ""): FormularioRegistro {
-  return { ...formularioVacio(hoy), tipoVuelo: "local", aerodromoSalida: campoBase, aerodromoLlegada: campoBase };
+  return { ...formularioVacio(hoy), aterrizajes: "1", tipoVuelo: "local", aerodromoSalida: campoBase, aerodromoLlegada: campoBase };
 }
 
 /** Número guardado (1235.9) -> texto para el campo, con coma ("1235,9"). */
@@ -97,7 +100,15 @@ export function fechaValida(texto: string): boolean {
 const MSG_CUENTAHORAS = "Número sin negativos, con un decimal como máximo y hasta 999.999,9.";
 const MSG_LITROS = "Número sin negativos, con un decimal como máximo y hasta 9.999,9.";
 
-export function validarFormulario(f: FormularioRegistro, hoy: string): ResultadoValidacion {
+export interface OpcionesValidacion {
+  /**
+   * Los vuelos anteriores a la v2 del esquema no tienen aterrizajes: al restaurar una copia o
+   * importar un CSV antiguo, el campo puede quedar vacío. Si se escribe, siempre se valida.
+   */
+  aterrizajesOpcionales?: boolean;
+}
+
+export function validarFormulario(f: FormularioRegistro, hoy: string, opciones: OpcionesValidacion = {}): ResultadoValidacion {
   const errores: ErroresFormulario = {};
   const avisos: string[] = [];
 
@@ -133,6 +144,15 @@ export function validarFormulario(f: FormularioRegistro, hoy: string): Resultado
   const fin = cuentahoras.cuentahorasFin;
   if (ini !== null && fin !== null && fin < ini && !errores.cuentahorasFin) {
     errores.cuentahorasFin = "El cuentahoras final no puede ser menor que el inicial.";
+  }
+
+  if (esVuelo) {
+    const texto = f.aterrizajes.trim();
+    if (!texto) {
+      if (!opciones.aterrizajesOpcionales) errores.aterrizajes = "Faltan los aterrizajes.";
+    } else if (!/^\d+$/.test(texto) || Number(texto) < 1 || Number(texto) > MAX_ATERRIZAJES) {
+      errores.aterrizajes = `Número entero de 1 a ${MAX_ATERRIZAJES}.`;
+    }
   }
 
   if (esVuelo && f.repostadoL.trim() && parsearConTope(f.repostadoL, MAX_LITROS_DEC) === null) errores.repostadoL = MSG_LITROS;
@@ -298,6 +318,7 @@ export function formularioDesdeRegistro(r: Registro): FormularioRegistro {
       tipo: "mantenimiento",
       horaDespegue: "",
       horaAterrizaje: "",
+      aterrizajes: "",
       repostadoL: "",
       tipoVuelo: "",
       aerodromoSalida: "",
@@ -309,6 +330,7 @@ export function formularioDesdeRegistro(r: Registro): FormularioRegistro {
     tipo: "vuelo",
     horaDespegue: r.horaDespegue,
     horaAterrizaje: r.horaAterrizaje,
+    aterrizajes: r.aterrizajes === undefined ? "" : String(r.aterrizajes),
     repostadoL: r.repostadoL === undefined ? "" : litros(r.repostadoL),
     tipoVuelo: r.tipoVuelo ?? "",
     aerodromoSalida: r.aerodromoSalida ?? "",
@@ -357,6 +379,7 @@ export function construirRegistro(f: FormularioRegistro, id: string, ahora: stri
     horaDespegue: hora(f.horaDespegue),
     horaAterrizaje: hora(f.horaAterrizaje),
   };
+  if (f.aterrizajes.trim()) vuelo.aterrizajes = Number(f.aterrizajes.trim());
   if (f.repostadoL.trim()) vuelo.repostadoL = numero(f.repostadoL);
   if (f.tipoVuelo) vuelo.tipoVuelo = f.tipoVuelo as TipoVuelo;
   if (f.aerodromoSalida.trim()) vuelo.aerodromoSalida = f.aerodromoSalida.trim();

@@ -8,8 +8,8 @@ import type { Mantenimiento, Registro, TipoVuelo, Vuelo } from "./tipos";
 
 export { MAX_AERODROMO, TIPOS_VUELO };
 
-/** Versión del esquema de datos. Debe coincidir con la versión 1 de Dexie. */
-export const VERSION_COPIA = 1;
+/** Versión del esquema de datos. Debe coincidir con la versión de Dexie (la 2 añade `aterrizajes`). */
+export const VERSION_COPIA = 2;
 
 export interface AvionCatalogo {
   avion: string;
@@ -50,9 +50,9 @@ const esObjeto = (x: unknown): x is Objeto =>
   typeof x === "object" && x !== null && !Array.isArray(x);
 
 /**
- * Comprueba que el archivo es una copia de Bitácora de una versión conocida. Hoy solo
- * existe la versión 1; cuando cambie el esquema se añadirá aquí cada paso de migración
- * para subir las copias antiguas a la versión actual.
+ * Comprueba que el archivo es una copia de Bitácora de una versión conocida. La versión 2
+ * solo añade `aterrizajes` (opcional), así que una copia v1 se lee tal cual: sus vuelos
+ * quedan sin ese dato. Cuando cambie más el esquema se añadirá aquí cada paso de migración.
  */
 export function migrarCopia(
   datos: unknown,
@@ -92,6 +92,7 @@ function comoFormulario(r: Registro): FormularioRegistro {
     horaAterrizaje: r.tipo === "vuelo" ? r.horaAterrizaje : "",
     horaFin: r.horaFin,
     cuentahorasFin: n(r.cuentahorasFin),
+    aterrizajes: r.tipo === "vuelo" ? n(r.aterrizajes) : "",
     repostadoL: r.tipo === "vuelo" ? n(r.repostadoL) : "",
     consumidoL: n(r.consumidoL),
     tipoVuelo: r.tipo === "vuelo" ? (r.tipoVuelo ?? "") : "",
@@ -186,6 +187,7 @@ function leerRegistro(
   if (tipo === "vuelo") {
     horaDespegue = texto("horaDespegue", true);
     horaAterrizaje = texto("horaAterrizaje", true);
+    const aterrizajes = numero("aterrizajes", false);
     const repostadoL = numero("repostadoL", false);
     const tipoVuelo = texto("tipoVuelo", false);
     const salida = texto("aerodromoSalida", false);
@@ -202,6 +204,7 @@ function leerRegistro(
     if (llegada !== undefined && llegada.length > MAX_AERODROMO) {
       errores.push(`aerodromoLlegada: máximo ${MAX_AERODROMO} caracteres`);
     }
+    if (aterrizajes !== undefined) extra.aterrizajes = aterrizajes;
     if (repostadoL !== undefined) extra.repostadoL = repostadoL;
     if (tipoVuelo !== undefined) extra.tipoVuelo = tipoVuelo as TipoVuelo;
     if (salida !== undefined) extra.aerodromoSalida = salida;
@@ -292,6 +295,7 @@ export function validarCopia(datos: unknown, hoy: string): ResultadoCopia {
     const { errores: porCampo } = validarFormulario(
       comoFormulario(leido.registro),
       hoy,
+      { aterrizajesOpcionales: true },
     );
     for (const [campo, mensaje] of Object.entries(porCampo))
       errores.push(`${etiqueta}: ${campo}: ${mensaje}`);

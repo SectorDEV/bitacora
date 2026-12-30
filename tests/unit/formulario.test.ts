@@ -4,6 +4,7 @@ import {
   construirRegistro,
   formularioDesdeRegistro,
   fechaValida,
+  formularioNuevo,
   formularioVacio,
   validarFormulario,
   type FormularioRegistro,
@@ -28,6 +29,7 @@ const ej1: FormularioRegistro = {
   horaAterrizaje: "11:27",
   horaFin: "11:35",
   cuentahorasFin: "1235.9",
+  aterrizajes: "1",
   repostadoL: "40,0",
   consumidoL: "28,0",
 };
@@ -331,5 +333,39 @@ describe("CA-23: bloque Detalles de un vuelo", () => {
     expect(validarFormulario(m, HOY).errores).toEqual({});
     const r = construirRegistro(m, "id", "t");
     for (const campo of ["tipoVuelo", "aerodromoSalida", "aerodromoLlegada"]) expect(r).not.toHaveProperty(campo);
+  });
+});
+
+describe("aterrizajes", () => {
+  it("un vuelo nuevo propone 1 aterrizaje; el vacío no", () => {
+    expect(formularioNuevo(HOY).aterrizajes).toBe("1");
+    expect(formularioVacio(HOY).aterrizajes).toBe("");
+  });
+  it("es obligatorio en un vuelo", () => {
+    expect(validarFormulario(con({ aterrizajes: "" }), HOY).errores.aterrizajes).toMatch(/Faltan/);
+  });
+  it.each(["0", "-1", "1,5", "1.5", "abc", "100"])("rechaza %s", (texto) => {
+    expect(validarFormulario(con({ aterrizajes: texto }), HOY).errores.aterrizajes).toMatch(/entero/);
+  });
+  it.each(["1", "3", " 12 ", "99"])("acepta %s", (texto) => {
+    expect(validarFormulario(con({ aterrizajes: texto }), HOY).errores.aterrizajes).toBeUndefined();
+  });
+  it("con aterrizajesOpcionales, vacío vale pero un valor malo sigue fallando", () => {
+    const o = { aterrizajesOpcionales: true };
+    expect(validarFormulario(con({ aterrizajes: "" }), HOY, o).errores.aterrizajes).toBeUndefined();
+    expect(validarFormulario(con({ aterrizajes: "0" }), HOY, o).errores.aterrizajes).toBeDefined();
+  });
+  it("un mantenimiento no los pide", () => {
+    expect(validarFormulario({ ...ej2, aterrizajes: "" }, HOY).errores.aterrizajes).toBeUndefined();
+  });
+  it("se guardan como número y vuelven al formulario como texto", () => {
+    const r = construirRegistro(con({ aterrizajes: "2" }), "id", "2026-03-14T12:00:00Z");
+    expect(r.tipo === "vuelo" && r.aterrizajes).toBe(2);
+    expect(formularioDesdeRegistro(r).aterrizajes).toBe("2");
+  });
+  it("un vuelo antiguo sin dato queda en blanco al editarlo", () => {
+    const r = construirRegistro(con({ aterrizajes: "" }), "id", "2026-03-14T12:00:00Z");
+    expect(r.tipo === "vuelo" && "aterrizajes" in r).toBe(false);
+    expect(formularioDesdeRegistro(r).aterrizajes).toBe("");
   });
 });

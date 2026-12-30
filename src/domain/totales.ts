@@ -19,6 +19,8 @@ export interface Totales {
   mantenimientos: number;
   bloqueMin: number;
   vueloMin: number;
+  /** Suma de aterrizajes; los vuelos sin dato (anteriores a la v2) no suman. */
+  aterrizajes: number;
   cuentahorasDec: number;
   repostadoDec: number;
   consumidoDec: number;
@@ -63,6 +65,7 @@ export function totales(registros: Registro[], periodo: Periodo, filtro: Filtro 
     mantenimientos: 0,
     bloqueMin: 0,
     vueloMin: 0,
+    aterrizajes: 0,
     cuentahorasDec: 0,
     repostadoDec: 0,
     consumidoDec: 0,
@@ -81,6 +84,7 @@ export function totales(registros: Registro[], periodo: Periodo, filtro: Filtro 
     if (r.tipo === "vuelo") {
       t.vuelos += 1;
       t.vueloMin += requerido(vueloMin(r), r);
+      t.aterrizajes += r.aterrizajes ?? 0;
       t.repostadoDec += aDecimas(r.repostadoL ?? 0); // vacío cuenta 0
     } else {
       t.mantenimientos += 1;

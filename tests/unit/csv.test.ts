@@ -53,8 +53,8 @@ describe("formato del archivo (CA-18)", () => {
     expect(csv.endsWith("\r\n")).toBe(true);
     expect(csv.replace(/\r\n/g, "").includes("\n")).toBe(false);
   });
-  it("cabecera con las 21 columnas en el orden del SPEC, separadas por punto y coma", () => {
-    expect(COLUMNAS_CSV).toHaveLength(21);
+  it("cabecera con las 22 columnas en el orden del SPEC, separadas por punto y coma", () => {
+    expect(COLUMNAS_CSV).toHaveLength(22);
     expect(filas(csv)[0]).toEqual([...COLUMNAS_CSV]);
     expect(COLUMNAS_CSV.slice(0, 4)).toEqual([
       "tipo",
@@ -63,12 +63,13 @@ describe("formato del archivo (CA-18)", () => {
       "matricula",
     ]);
     expect(COLUMNAS_CSV.at(-1)).toBe("observaciones");
+    expect(COLUMNAS_CSV[COLUMNAS_CSV.indexOf("cuentahoras_fin") + 1]).toBe("aterrizajes");
   });
   it("una fila por registro más la cabecera", () => {
     expect(filas(csv)).toHaveLength(3);
   });
-  it("todas las filas tienen 21 celdas", () => {
-    for (const f of filas(csv)) expect(f).toHaveLength(21);
+  it("todas las filas tienen 22 celdas", () => {
+    for (const f of filas(csv)) expect(f).toHaveLength(22);
   });
   it("conserva los acentos", () => {
     const con = aCsv([

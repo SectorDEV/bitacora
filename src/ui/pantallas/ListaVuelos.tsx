@@ -57,11 +57,40 @@ export function ListaVuelos({ db, alNuevo, alEditar, filtro, alCambiarFiltro }: 
                     {f.matricula}
                   </span>
                 </span>
+                <span class="fila-avion">{f.avion}</span>
                 {f.detalle && (
                   <span class="fila-ruta" data-test="detalle">
                     {f.detalle}
                   </span>
                 )}
+                <span class="fila-horas">
+                  <span>
+                    <small>Encendido</small> {f.horaInicio}
+                  </span>
+                  <span>
+                    <small>Apagado</small> {f.horaFin}
+                  </span>
+                  {f.tipo === "vuelo" && (
+                    <>
+                      <span class="verde">
+                        <small>
+                          <span aria-hidden="true">🛫</span> Despegue
+                        </small>{" "}
+                        {f.horaDespegue}
+                      </span>
+                      <span class="verde">
+                        <small>
+                          <span aria-hidden="true">🛬</span> Aterrizaje
+                        </small>{" "}
+                        {f.horaAterrizaje}
+                      </span>
+                    </>
+                  )}
+                </span>
+                <span class="fila-bloque" data-test="cuentahoras">
+                  <span aria-hidden="true">⏱</span> <small>Cuentahoras</small> {f.cuentahoras}
+                  <span class="fila-dif"> +{f.cuentahorasDif}</span>
+                </span>
                 <span class="fila-datos">
                   {f.tipo === "vuelo" && (
                     <span>
@@ -71,10 +100,27 @@ export function ListaVuelos({ db, alNuevo, alEditar, filtro, alCambiarFiltro }: 
                   <span>
                     <small>Bloque</small> {f.bloque}
                   </span>
+                  {f.tipo === "vuelo" && (
+                    <span data-test="aterrizajes">
+                      <small>Aterrizajes</small> {f.aterrizajes}
+                    </span>
+                  )}
                   <span>
                     <small>Consumo</small> {f.consumo}
                   </span>
                 </span>
+                {(f.repostado || f.consumido) && (
+                  <span class="fila-combustible" data-test="combustible">
+                    <span aria-hidden="true">⛽</span>
+                    {f.repostado && <span>Repostado {f.repostado}</span>}
+                    {f.consumido && <span>Consumido {f.consumido}</span>}
+                  </span>
+                )}
+                {f.observaciones && (
+                  <span class="fila-notas" data-test="observaciones">
+                    <span aria-hidden="true">📝</span> {f.observaciones}
+                  </span>
+                )}
               </button>
             </li>
           ))}

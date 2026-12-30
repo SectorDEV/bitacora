@@ -39,10 +39,10 @@ beforeEach(() => {
   db = new BitacoraDB(`test-${n++}`); // una base nueva por test
 });
 
-describe("esquema v1", () => {
-  it("la versión de IndexedDB es 1 y tiene los tres almacenes", async () => {
+describe("esquema v2", () => {
+  it("la versión de IndexedDB es 2 y tiene los tres almacenes", async () => {
     await db.open();
-    expect(db.verno).toBe(1);
+    expect(db.verno).toBe(2);
     expect(db.tables.map((t) => t.name).sort()).toEqual(["aviones", "meta", "registros"]);
   });
 });

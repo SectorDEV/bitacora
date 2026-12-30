@@ -47,6 +47,7 @@ Hay una sola colección de **registros**. Cada registro tiene un `tipo`: `vuelo`
 | `cuentahorasInicio` | obligatorio | obligatorio | |
 | `horaDespegue` | obligatorio | no existe | |
 | `horaAterrizaje` | obligatorio | no existe | |
+| `aterrizajes` | obligatorio (al guardar) | no existe | Entero de 1 a 99. Un vuelo nuevo propone `1`. Los vuelos anteriores a la v2 del esquema no lo tienen y quedan **en blanco** hasta que se complete: no se inventa ningún valor |
 | `horaFin` | obligatorio | obligatorio | |
 | `cuentahorasFin` | obligatorio | obligatorio | |
 | `consumidoL` | obligatorio | obligatorio | Lo escribe el usuario |
@@ -135,6 +136,7 @@ Un registro pertenece al mes y al año de su `fecha`. Para cada periodo (mes, a�
 | Nº de vuelos y nº de mantenimientos | Recuento por tipo |
 | Tiempo de bloque | Suma de bloques de **todos** los registros (vuelos y mantenimientos) |
 | Tiempo de vuelo | Suma de tiempos de vuelo (solo los vuelos lo tienen) |
+| Aterrizajes | Suma de `aterrizajes` de los vuelos (un vuelo sin dato no suma) |
 | Cuentahoras | Suma de décimas de **todos** los registros, con su equivalente h:mm |
 | Litros repostados | Suma de `repostadoL` (vacío cuenta 0) |
 | Litros consumidos | Suma de `consumidoL` de todos los registros |
@@ -184,6 +186,7 @@ Los **errores** bloquean el guardado y se muestran junto al campo. Los **avisos*
 | E7 | La fecha no es válida o es posterior a hoy |
 | E8 | Matrícula o avión vacíos |
 | E9 | Un aeródromo supera 40 caracteres, las observaciones superan 500, o el tipo de vuelo no es uno de los permitidos |
+| E10 | Vuelo sin `aterrizajes`, o con un valor que no es un entero de 1 a 99. Al restaurar un JSON o importar un CSV, vacío es válido (vuelos antiguos); un valor escrito se valida igual |
 
 Los vuelos **no cruzan la medianoche**. Si la hora final es menor que la inicial, se aplica E3 o E4 y el mensaje lo explica.
 
@@ -202,7 +205,7 @@ Navegación inferior con cuatro pestañas: Vuelos, Totales, Gráficos y Ajustes.
 ### 6.1 Vuelos (lista)
 
 - Los registros que cumplen el filtro, de más reciente a más antiguo (por fecha y luego por hora de inicio).
-- Cada fila muestra: tipo (vuelo o mantenimiento), fecha, matrícula, tiempo de bloque y consumo horario. Si el vuelo tiene aeródromos, se muestra también la ruta (ej. `LECU → LEVS`) y su tipo de vuelo.
+- Cada fila es una **ficha con todos los datos registrados**: fecha, matrícula y avión; tipo (vuelo o mantenimiento); ruta y tipo de vuelo (ej. `LECU → LEVS · travesía`); horas de encendido y apagado y, en un vuelo, de despegue (🛫) y aterrizaje (🛬); cuentahoras inicial → final con su diferencia; tiempo de vuelo, bloque, aterrizajes (`—` si falta) y consumo horario; litros repostados y consumidos; y observaciones (recortadas a 2 líneas). Lo que está vacío no se muestra y un mantenimiento no lleva despegue, aterrizaje, aterrizajes ni repostado.
 - Pulsar una fila abre el formulario para editarla.
 - Borrar pide confirmación y no se puede deshacer.
 - Botón destacado "Nuevo" que abre el formulario.
@@ -253,7 +256,7 @@ Cuatro gráficos apilados en tarjetas. Se dibujan dentro de la app, sin librerí
 - Un archivo con todos los registros, una fila por registro, con cabecera.
 - Los textos con `;`, comillas o saltos de línea van entre comillas dobles, y las comillas internas se duplican.
 - Contiene todos los registros, sin aplicar el filtro por avión.
-- Columnas, en este orden: `tipo`, `fecha`, `avion`, `matricula`, `tipo_vuelo`, `aerodromo_salida`, `aerodromo_llegada`, `repostado_l`, `hora_inicio`, `cuentahoras_inicio`, `hora_despegue`, `hora_aterrizaje`, `hora_fin`, `cuentahoras_fin`, `consumido_l`, `tiempo_bloque`, `tiempo_vuelo`, `horas_cuentahoras`, `cuentahoras_hmm`, `consumo_lh`, `observaciones`.
+- Columnas, en este orden: `tipo`, `fecha`, `avion`, `matricula`, `tipo_vuelo`, `aerodromo_salida`, `aerodromo_llegada`, `repostado_l`, `hora_inicio`, `cuentahoras_inicio`, `hora_despegue`, `hora_aterrizaje`, `hora_fin`, `cuentahoras_fin`, `aterrizajes`, `consumido_l`, `tiempo_bloque`, `tiempo_vuelo`, `horas_cuentahoras`, `cuentahoras_hmm`, `consumo_lh`, `observaciones`.
 - Los campos que no aplican al tipo quedan vacíos.
 - Nombre de archivo: `bitacora-AAAA-MM-DD.csv`.
 
@@ -278,7 +281,7 @@ Sirve para cargar vuelos antiguos o recuperar un CSV exportado por la app. Solo 
 - Separador `;`, con o sin BOM, saltos de línea CRLF o LF.
 - Las columnas se identifican por el **nombre de la cabecera**, en cualquier orden. Las columnas desconocidas se ignoran.
 - Las columnas calculadas (`tiempo_bloque`, `tiempo_vuelo`, `horas_cuentahoras`, `cuentahoras_hmm`, `consumo_lh`) se ignoran y se **recalculan**.
-- Deben existir estas columnas: `tipo`, `fecha`, `avion`, `matricula`, `hora_inicio`, `cuentahoras_inicio`, `hora_despegue`, `hora_aterrizaje`, `hora_fin`, `cuentahoras_fin`, `consumido_l`. Son opcionales: `tipo_vuelo`, `aerodromo_salida`, `aerodromo_llegada`, `repostado_l` y `observaciones`. Si falta una columna obligatoria, se muestra un error con su nombre.
+- Deben existir estas columnas: `tipo`, `fecha`, `avion`, `matricula`, `hora_inicio`, `cuentahoras_inicio`, `hora_despegue`, `hora_aterrizaje`, `hora_fin`, `cuentahoras_fin`, `consumido_l`. Son opcionales: `tipo_vuelo`, `aerodromo_salida`, `aerodromo_llegada`, `repostado_l`, `aterrizajes` y `observaciones`. Si falta una columna obligatoria, se muestra un error con su nombre.
 - Se aceptan fechas `AAAA-MM-DD` y `dd/mm/aaaa`, horas `HH:mm` y `H:mm`, y decimales con coma o con punto. Así se admite un CSV reabierto y guardado en Excel.
 - El valor de `tipo` es `vuelo` o `mantenimiento`, sin distinguir mayúsculas.
 
@@ -349,6 +352,7 @@ Cada criterio se puede comprobar a mano.
 | CA-35 | Un CSV sin la columna `matricula` muestra un error que nombra la columna y no importa nada |
 | CA-36 | Con un filtro de avión activo, exportar el CSV y la copia JSON incluye todos los registros |
 | CA-37 | En el formulario, el botón Pizarra abre una pantalla en blanco donde se dibuja con el dedo; "← Registro" vuelve al formulario con los datos intactos y reabrir la pizarra muestra los trazos. "Borrar" pide confirmación y la deja en blanco. Guardar el vuelo la borra; volver sin guardar no. Recargar la app la deja en blanco |
+| CA-38 | El campo Aterrizajes aparece después del cuentahoras de fin, solo en un vuelo, y propone `1`. Un vuelo sin aterrizajes, con `0` o con `1,5` no se guarda. Con `2`, la ficha de la lista lo muestra, el CSV y el JSON lo incluyen y los totales lo suman. Un vuelo anterior sin el dato se muestra con `—`, se restaura e importa en blanco y no suma |
 
 ## 10. Fuera de alcance de la versión 1
 
@@ -393,3 +397,4 @@ Asumidas sin preguntar (a revisar):
 - Los mantenimientos llevan avión, matrícula y fecha, igual que los vuelos.
 - La pantalla Totales muestra los vuelos y los mantenimientos por separado en el recuento, aunque sus horas se suman juntas.
 - Los registros se ordenan por fecha y, dentro del mismo día, por hora de inicio.
+- Aterrizajes: obligatorio al guardar un vuelo, con `1` propuesto. Los vuelos anteriores se dejan en blanco (decisión del usuario, que aportará los datos). Se suman en Totales y van en CSV (columna tras `cuentahoras_fin`) y JSON. El esquema pasa a la v2 sin cambiar índices.

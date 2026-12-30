@@ -72,6 +72,7 @@ export function Totales({ db, filtro, alCambiarFiltro }: Props) {
     ["Vuelos", t.vuelos, "vuelos"],
     ["Mantenimientos", t.mantenimientos, "mantenimientos"],
     ["Tiempo de vuelo", t.vuelo, "vuelo"],
+    ["Aterrizajes", t.aterrizajes, "aterrizajes"],
     ["Tiempo de bloque", t.bloque, "bloque"],
     ["Cuentahoras", t.cuentahoras, "cuentahoras"],
     ["Litros repostados", t.repostado, "repostado"],

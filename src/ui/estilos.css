@@ -31,7 +31,7 @@ input, select, textarea { width: 100%; min-height: 44px; padding: 10px; font: in
 .fila { width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 12px; font: inherit; text-align: left; color: inherit; background: #fff; border: 1px solid var(--borde); border-radius: 8px; }
 .fila:disabled { opacity: .7; }
 .fila-cabecera { display: flex; justify-content: space-between; gap: 8px; }
-.matricula { color: #475569; }
+.fila-cabecera strong, .matricula { color: var(--azul); }
 .fila-datos { display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
 .fila-datos small { display: block; color: #64748b; font-size: .7rem; text-transform: uppercase; }
 .flotante { position: fixed; right: 16px; bottom: 16px; width: 56px; height: 56px; font-size: 2rem; line-height: 1; color: #fff; background: var(--azul); border: 0; border-radius: 50%; box-shadow: 0 4px 12px rgba(0,0,0,.3); }

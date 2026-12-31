@@ -26,6 +26,8 @@ input, select, textarea { width: 100%; min-height: 44px; padding: 10px; font: in
 .botones { display: flex; gap: 8px; }
 .botones button { flex: 1; min-height: 44px; padding: 12px; font: inherit; border: 1px solid var(--borde); border-radius: 8px; background: #fff; }
 .botones .peligro { color: #fff; background: var(--rojo); border-color: var(--rojo); }
+.botones .peligro:disabled { opacity: .45; }
+.accion.peligro-suave { color: var(--rojo); border-color: var(--rojo); }
 .vacio { text-align: center; padding: 32px 8px; color: #475569; }
 .lista { list-style: none; margin: 0; padding: 0 0 88px; display: flex; flex-direction: column; gap: 8px; }
 .fila { width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 12px; font: inherit; text-align: left; color: inherit; background: #fff; border: 1px solid var(--borde); border-radius: 8px; }

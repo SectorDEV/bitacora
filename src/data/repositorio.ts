@@ -93,6 +93,18 @@ export function borrarRegistro(db: BitacoraDB, id: string): Promise<void> {
   return db.registros.delete(id);
 }
 
+/**
+ * Borra todos los registros (vuelos y mantenimientos) y devuelve cuántos eran. Conserva el
+ * catálogo de aviones y el campo base. No se puede deshacer: la interfaz pide confirmación.
+ */
+export async function borrarTodosLosRegistros(db: BitacoraDB): Promise<number> {
+  return db.transaction("rw", db.registros, async () => {
+    const total = await db.registros.count();
+    await db.registros.clear();
+    return total;
+  });
+}
+
 /** Todo el contenido para la copia: registros y catálogo, sin filtro (CA-36). */
 export async function leerTodo(
   db: BitacoraDB,

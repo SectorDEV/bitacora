@@ -246,6 +246,7 @@ Cuatro gráficos apilados en tarjetas. Se dibujan dentro de la app, sin librerí
 - **Importar CSV.**
 - **Crear copia JSON.**
 - **Restaurar copia JSON.**
+- **Borrar todos los registros.** Botón rojo en la sección "Borrar datos". Al pulsarlo se despliega una confirmación que avisa de que no se puede deshacer y recomienda crear antes una copia JSON; el botón "Borrar todo" solo se habilita al escribir `BORRAR` (sin distinguir mayúsculas). Borra todos los registros (vuelos y mantenimientos) y **conserva** el catálogo de aviones y el campo base. Informa de cuántos registros se han borrado.
 - Aviso visible de que los datos solo están en este móvil y de que borrar los datos del navegador o desinstalar la app los elimina.
 
 ## 7. Exportación y copia
@@ -353,6 +354,7 @@ Cada criterio se puede comprobar a mano.
 | CA-36 | Con un filtro de avión activo, exportar el CSV y la copia JSON incluye todos los registros |
 | CA-37 | En el formulario, el botón Pizarra abre una pantalla en blanco donde se dibuja con el dedo; "← Registro" vuelve al formulario con los datos intactos y reabrir la pizarra muestra los trazos. "Borrar" pide confirmación y la deja en blanco. Guardar el vuelo la borra; volver sin guardar no. Recargar la app la deja en blanco |
 | CA-38 | El campo Aterrizajes aparece después del cuentahoras de fin, solo en un vuelo, y propone `1`. Un vuelo sin aterrizajes, con `0` o con `1,5` no se guarda. Con `2`, la ficha de la lista lo muestra, el CSV y el JSON lo incluyen y los totales lo suman. Un vuelo anterior sin el dato se muestra con `—`, se restaura e importa en blanco y no suma |
+| CA-39 | En Ajustes, "Borrar todos los registros" no borra nada hasta escribir `BORRAR`; "Cancelar" lo deja todo igual. Tras confirmar, la lista queda vacía, los totales a 0, el catálogo de aviones y el campo base siguen ahí, y restaurar una copia JSON hecha antes recupera los registros idénticos |
 
 ## 10. Fuera de alcance de la versión 1
 

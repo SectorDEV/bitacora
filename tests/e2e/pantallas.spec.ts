@@ -137,3 +137,33 @@ test("CA-22: sin scroll horizontal a 360 px en ninguna pantalla", async ({
   );
   expect(desborda, "formulario").toBe(false);
 });
+
+test("CA-39: borrar todos los vuelos pide escribir BORRAR y conserva el catálogo", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await restaurar(page);
+  await expect(page.getByText("Copia restaurada: 2 añadidos, 0 omitidos.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Borrar todos los registros" }).click();
+  const borrar = page.getByRole("button", { name: "Borrar todo" });
+  await expect(borrar).toBeDisabled();
+  await page.getByLabel(/Escribe BORRAR/).fill("borra");
+  await expect(borrar).toBeDisabled();
+
+  // Cancelar no borra nada
+  await page.getByRole("button", { name: "Cancelar" }).click();
+  await page.getByRole("button", { name: "Vuelos" }).click();
+  await expect(page.locator(".fila")).toHaveCount(2);
+
+  // Confirmar sí
+  await page.getByRole("button", { name: "Ajustes" }).click();
+  await page.getByRole("button", { name: "Borrar todos los registros" }).click();
+  await page.getByLabel(/Escribe BORRAR/).fill("borrar");
+  await expect(borrar).toBeEnabled();
+  await borrar.click();
+  await expect(page.getByText(/Se han borrado 2 registros/)).toBeVisible();
+  await expect(page.locator(".lista-catalogo li")).toHaveCount(2);
+  await page.getByRole("button", { name: "Vuelos" }).click();
+  await expect(page.getByText("Aún no hay vuelos en tu bitácora.")).toBeVisible();
+});

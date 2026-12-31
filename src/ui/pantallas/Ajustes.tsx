@@ -1,11 +1,13 @@
 import { useState } from "preact/hooks";
 import type { BitacoraDB } from "../../data/db";
 import {
+  borrarTodosLosRegistros,
   campoBase,
   importarFilas,
   leerTodo,
   restaurarCopia,
 } from "../../data/repositorio";
+import { confirmaBorradoTotal, PALABRA_BORRADO } from "../../domain/borrado";
 import { crearCopia, validarCopia } from "../../domain/copia";
 import { aCsv } from "../../domain/csv";
 import { leerCsv } from "../../domain/importacion";
@@ -27,6 +29,8 @@ export function Ajustes({ db }: { db: BitacoraDB }) {
   const [mensaje, setMensaje] = useState<Mensaje | null>(null);
   // Sube al importar o restaurar para que el catálogo se vuelva a leer de la base.
   const [versionCatalogo, setVersionCatalogo] = useState(0);
+  const [borrando, setBorrando] = useState(false);
+  const [palabra, setPalabra] = useState("");
 
   // Las exportaciones ignoran siempre el filtro por avión: llevan todos los registros (CA-36).
   async function exportarCsv() {
@@ -117,6 +121,31 @@ export function Ajustes({ db }: { db: BitacoraDB }) {
         clase: "error",
         titulo:
           "No se ha podido importar el CSV. No se ha cambiado ningún dato.",
+        detalles: [],
+      });
+    }
+  }
+
+  function cerrarBorrado() {
+    setBorrando(false);
+    setPalabra("");
+  }
+
+  async function borrarTodo() {
+    if (!confirmaBorradoTotal(palabra)) return;
+    try {
+      const total = await borrarTodosLosRegistros(db);
+      cerrarBorrado();
+      setVersionCatalogo((v) => v + 1);
+      setMensaje({
+        clase: "ok",
+        titulo: `Se han borrado ${total} registros. El catálogo de aviones y el campo base se conservan.`,
+        detalles: [],
+      });
+    } catch {
+      setMensaje({
+        clase: "error",
+        titulo: "No se han podido borrar los registros.",
         detalles: [],
       });
     }
@@ -231,6 +260,55 @@ export function Ajustes({ db }: { db: BitacoraDB }) {
           Se añaden los registros que no existen. Los que ya existen se omiten y
           no se modifican.
         </p>
+      </section>
+
+      <section class="ajustes-grupo">
+        <h2>Borrar datos</h2>
+        {!borrando ? (
+          <button
+            type="button"
+            class="accion peligro-suave"
+            onClick={() => setBorrando(true)}
+          >
+            Borrar todos los registros
+          </button>
+        ) : (
+          <div
+            class="confirmacion"
+            role="alertdialog"
+            aria-label="Confirmar borrado de todos los registros"
+          >
+            <p>
+              Se borrarán todos los vuelos y mantenimientos. No se puede
+              deshacer. Crea antes una copia JSON.
+            </p>
+            <label class="campo">
+              <span class="etiqueta">
+                Escribe {PALABRA_BORRADO} para confirmar
+              </span>
+              <input
+                type="text"
+                value={palabra}
+                autocapitalize="characters"
+                autocomplete="off"
+                onInput={(e) => setPalabra(e.currentTarget.value)}
+              />
+            </label>
+            <div class="botones">
+              <button type="button" onClick={cerrarBorrado}>
+                Cancelar
+              </button>
+              <button
+                type="button"
+                class="peligro"
+                disabled={!confirmaBorradoTotal(palabra)}
+                onClick={borrarTodo}
+              >
+                Borrar todo
+              </button>
+            </div>
+          </div>
+        )}
       </section>
 
       {mensaje && (

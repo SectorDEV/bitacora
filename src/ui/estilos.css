@@ -51,6 +51,8 @@ input, select, textarea { width: 100%; min-height: 44px; padding: 10px; font: in
 .selector-periodo button { width: 44px; height: 44px; font-size: 1.5rem; background: #fff; border: 1px solid var(--borde); border-radius: 8px; }
 .selector-periodo button:disabled { opacity: .3; }
 .filtro, .filtro-tipo { margin-bottom: 12px; }
+.filtros { display: flex; gap: 8px; }
+.filtros .campo { flex: 1; min-width: 0; }
 .aviso-datos { background: #eff6ff; border: 1px solid #93c5fd; border-radius: 8px; padding: 4px 12px; margin-bottom: 16px; }
 .ajustes-grupo { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
 .accion { padding: 14px; font: inherit; font-weight: 600; text-align: center; color: var(--azul); background: #fff; border: 1px solid var(--azul); border-radius: 8px; }

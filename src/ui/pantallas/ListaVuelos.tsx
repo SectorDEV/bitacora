@@ -34,8 +34,12 @@ export function ListaVuelos({ db, alNuevo, alEditar, filtro, alCambiarFiltro }: 
   return (
     <main class="con-nav">
       <h1>Vuelos</h1>
-      {registros && <FiltroAvion registros={registros} filtro={efectivo} alCambiar={alCambiarFiltro} />}
-      {registros && registros.length > 0 && <FiltroTipo filtro={tipo} alCambiar={setTipo} />}
+      {registros && registros.length > 0 && (
+        <div class="filtros">
+          <FiltroAvion registros={registros} filtro={efectivo} alCambiar={alCambiarFiltro} />
+          <FiltroTipo filtro={tipo} alCambiar={setTipo} />
+        </div>
+      )}
       {filas === null ? null : filas.length === 0 && registros && registros.length > 0 ? (
         <p class="vacio" data-test="sin-resultados">
           Ningún registro coincide con el filtro.

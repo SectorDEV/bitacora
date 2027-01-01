@@ -1,4 +1,4 @@
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import type { BitacoraDB } from "../../data/db";
 import {
   borrarTodosLosRegistros,
@@ -10,6 +10,8 @@ import {
 import { confirmaBorradoTotal, PALABRA_BORRADO } from "../../domain/borrado";
 import { crearCopia, validarCopia } from "../../domain/copia";
 import { aCsv } from "../../domain/csv";
+import { filtrarParaExportar, rangoValido } from "../../domain/exportacion";
+import { matriculas } from "../../domain/totales";
 import { leerCsv } from "../../domain/importacion";
 import { CampoBase } from "../componentes/CampoBase";
 import { CatalogoAviones } from "../componentes/CatalogoAviones";
@@ -31,10 +33,23 @@ export function Ajustes({ db }: { db: BitacoraDB }) {
   const [versionCatalogo, setVersionCatalogo] = useState(0);
   const [borrando, setBorrando] = useState(false);
   const [palabra, setPalabra] = useState("");
+  // Opciones del CSV: vacío = sin límite / todos los aviones. No se guardan entre sesiones.
+  const [desde, setDesde] = useState("");
+  const [hasta, setHasta] = useState("");
+  const [matriculaCsv, setMatriculaCsv] = useState("");
+  const [matriculasDisponibles, setMatriculasDisponibles] = useState<string[]>([]);
+  const rangoOk = rangoValido({ desde, hasta });
 
-  // Las exportaciones ignoran siempre el filtro por avión: llevan todos los registros (CA-36).
+  useEffect(() => {
+    leerTodo(db).then(({ registros }) => setMatriculasDisponibles(matriculas(registros)));
+  }, [versionCatalogo]);
+
+  // El CSV respeta el rango de fechas y el avión elegidos aquí (no el filtro global).
+  // La copia JSON lleva siempre todos los registros (CA-36).
   async function exportarCsv() {
-    const { registros } = await leerTodo(db);
+    if (!rangoOk) return;
+    const { registros: todos } = await leerTodo(db);
+    const registros = filtrarParaExportar(todos, { desde, hasta, matricula: matriculaCsv });
     descargar(
       `bitacora-${hoyLocal()}.csv`,
       aCsv(registros),
@@ -230,7 +245,28 @@ export function Ajustes({ db }: { db: BitacoraDB }) {
 
       <section class="ajustes-grupo">
         <h2>Exportar</h2>
-        <button type="button" class="accion" onClick={exportarCsv}>
+        <div class="filtros">
+          <label class="campo">
+            <span class="etiqueta">Desde</span>
+            <input type="date" value={desde} onInput={(e) => setDesde(e.currentTarget.value)} />
+          </label>
+          <label class="campo">
+            <span class="etiqueta">Hasta</span>
+            <input type="date" value={hasta} onInput={(e) => setHasta(e.currentTarget.value)} />
+          </label>
+        </div>
+        <label class="campo">
+          <span class="etiqueta">Avión del CSV</span>
+          <select value={matriculaCsv} onChange={(e) => setMatriculaCsv(e.currentTarget.value)}>
+            <option value="">Todos</option>
+            {matriculasDisponibles.map((m) => (
+              <option value={m}>{m}</option>
+            ))}
+          </select>
+        </label>
+        {!rangoOk && <p class="error">La fecha «Desde» no puede ser posterior a «Hasta».</p>}
+        <p class="ayuda">Solo para el CSV. Sin fechas exporta todo el periodo. La copia JSON lleva siempre todos los registros.</p>
+        <button type="button" class="accion" onClick={exportarCsv} disabled={!rangoOk}>
           Exportar CSV (para Excel)
         </button>
         <button type="button" class="accion" onClick={crearCopiaJson}>

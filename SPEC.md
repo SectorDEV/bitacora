@@ -166,7 +166,7 @@ Un único filtro **global** restringe los registros que se usan en la lista, los
 - El selector aparece arriba en las pantallas Vuelos, Totales y Gráficos. Cambiarlo en una pantalla lo cambia en las demás.
 - Al abrir la app el filtro vuelve a `Todos`; no se guarda entre sesiones. Si la matrícula filtrada se queda sin registros (por ejemplo, al borrarlos), el filtro vuelve a `Todos`.
 - El gráfico 6.4.4 (horas por avión) **ignora** el filtro, porque su objetivo es comparar aviones.
-- Las exportaciones y copias (CSV y JSON) **ignoran** siempre el filtro y contienen todos los registros.
+- La copia JSON **ignora** siempre el filtro y contiene todos los registros. El CSV tampoco usa este filtro: tiene sus propias opciones de avión y fechas en Ajustes (7.1).
 - Los cálculos de la sección "Totales por periodo" se aplican igual, solo sobre los registros filtrados.
 
 ## 5. Validaciones
@@ -255,9 +255,10 @@ Cuatro gráficos apilados en tarjetas. Se dibujan dentro de la app, sin librerí
 ### 7.1 CSV (Excel español)
 
 - Separador `;`, decimal con coma, codificación UTF-8 **con BOM**, saltos de línea CRLF.
-- Un archivo con todos los registros, una fila por registro, con cabecera.
+- Un archivo con una fila por registro, con cabecera.
+- En Ajustes > Exportar se puede limitar por **fecha** (Desde y Hasta, ambas inclusivas y opcionales) y por **avión** (Todos o una matrícula). Sin elegir nada exporta todos los registros. Si Desde es posterior a Hasta se muestra un error y no se exporta. Las opciones no se guardan entre sesiones y no afectan a la copia JSON.
 - Los textos con `;`, comillas o saltos de línea van entre comillas dobles, y las comillas internas se duplican.
-- Contiene todos los registros, sin aplicar el filtro por avión.
+- No aplica el filtro global por avión de las pantallas.
 - Columnas, en este orden: `tipo`, `fecha`, `avion`, `matricula`, `tipo_vuelo`, `aerodromo_salida`, `aerodromo_llegada`, `repostado_l`, `hora_inicio`, `cuentahoras_inicio`, `hora_despegue`, `hora_aterrizaje`, `hora_fin`, `cuentahoras_fin`, `aterrizajes`, `consumido_l`, `tiempo_bloque`, `tiempo_vuelo`, `horas_cuentahoras`, `cuentahoras_hmm`, `consumo_lh`, `observaciones`.
 - Los campos que no aplican al tipo quedan vacíos.
 - Nombre de archivo: `bitacora-AAAA-MM-DD.csv`.
@@ -357,6 +358,7 @@ Cada criterio se puede comprobar a mano.
 | CA-38 | El campo Aterrizajes aparece después del cuentahoras de fin, solo en un vuelo, y propone `1`. Un vuelo sin aterrizajes, con `0` o con `1,5` no se guarda. Con `2`, la ficha de la lista lo muestra, el CSV y el JSON lo incluyen y los totales lo suman. Un vuelo anterior sin el dato se muestra con `—`, se restaura e importa en blanco y no suma |
 | CA-39 | En Ajustes, "Borrar todos los registros" no borra nada hasta escribir `BORRAR`; "Cancelar" lo deja todo igual. Tras confirmar, la lista queda vacía, los totales a 0, el catálogo de aviones y el campo base siguen ahí, y restaurar una copia JSON hecha antes recupera los registros idénticos |
 | CA-40 | En Vuelos, con un vuelo `travesía`, otro `local` y otro sin tipo, elegir «Travesía» deja solo el primero, «Sin tipo» solo el tercero, «Instrucción» muestra «Ningún registro coincide con el filtro» y «Todos» devuelve los tres. El filtro no afecta a Totales ni a Gráficos |
+| CA-41 | Con registros de `EC-ABC` (1 y 14 de marzo) y `EC-XYZ` (31 de marzo), exportar el CSV con Desde `14/03` y Hasta `31/03` incluye los dos registros de esas fechas (extremos inclusivos); añadir avión `EC-ABC` deja solo el del 14. Con Desde posterior a Hasta aparece un error y no se descarga nada. La copia JSON sigue llevando los tres registros |
 
 ## 10. Fuera de alcance de la versión 1
 

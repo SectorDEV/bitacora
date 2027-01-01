@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filaLista, ordenarRecientes, textoDetalle } from "../../src/domain/lista";
+import { filaLista, filtrarPorTipo, ordenarRecientes, textoDetalle } from "../../src/domain/lista";
 import { textoFecha } from "../../src/domain/formato";
 import type { Mantenimiento, Vuelo } from "../../src/domain/tipos";
 
@@ -92,4 +92,20 @@ describe("CA-23: ruta y tipo de vuelo en la lista", () => {
   it("un mantenimiento no tiene ruta", () => {
     expect(textoDetalle(ej2)).toBe("");
   });
+});
+
+describe("filtrarPorTipo", () => {
+  const travesia: Vuelo = { ...ej1, id: "t", tipoVuelo: "travesía" };
+  const local: Vuelo = { ...ej1, id: "l", tipoVuelo: "local" };
+  const todos = [ej1, ej2, travesia, local];
+  const ids = (f: Parameters<typeof filtrarPorTipo>[1]) => filtrarPorTipo(todos, f).map((r) => r.id);
+
+  it("sin filtro devuelve todo", () => expect(ids("")).toEqual(["1", "2", "t", "l"]));
+  it("un tipo de vuelo deja solo esos vuelos", () => {
+    expect(ids("travesía")).toEqual(["t"]);
+    expect(ids("local")).toEqual(["l"]);
+    expect(ids("instrucción")).toEqual([]);
+  });
+  it("sin tipo deja los vuelos sin tipo y no los mantenimientos", () => expect(ids("sin-tipo")).toEqual(["1"]));
+  it("mantenimiento deja solo mantenimientos", () => expect(ids("mantenimiento")).toEqual(["2"]));
 });

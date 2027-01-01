@@ -1,10 +1,11 @@
 import { useEffect, useState } from "preact/hooks";
 import type { BitacoraDB } from "../../data/db";
 import { listarRegistros } from "../../data/repositorio";
-import { filaLista, ordenarRecientes } from "../../domain/lista";
+import { filaLista, filtrarPorTipo, ordenarRecientes, type FiltroTipo as ValorTipo } from "../../domain/lista";
 import type { Registro } from "../../domain/tipos";
 import { aplicarFiltro, filtroVigente, type Filtro } from "../../domain/totales";
 import { FiltroAvion } from "../componentes/FiltroAvion";
+import { FiltroTipo } from "../componentes/FiltroTipo";
 
 interface Props {
   db: BitacoraDB;
@@ -16,6 +17,7 @@ interface Props {
 
 export function ListaVuelos({ db, alNuevo, alEditar, filtro, alCambiarFiltro }: Props) {
   const [registros, setRegistros] = useState<Registro[] | null>(null);
+  const [tipo, setTipo] = useState<ValorTipo>("");
 
   useEffect(() => {
     listarRegistros(db).then(setRegistros);
@@ -27,13 +29,18 @@ export function ListaVuelos({ db, alNuevo, alEditar, filtro, alCambiarFiltro }: 
     if (efectivo !== filtro) alCambiarFiltro(efectivo);
   }, [efectivo, filtro]);
 
-  const filas = registros === null ? null : ordenarRecientes(aplicarFiltro(registros, efectivo)).map(filaLista);
+  const filas = registros === null ? null : ordenarRecientes(filtrarPorTipo(aplicarFiltro(registros, efectivo), tipo)).map(filaLista);
 
   return (
     <main class="con-nav">
       <h1>Vuelos</h1>
       {registros && <FiltroAvion registros={registros} filtro={efectivo} alCambiar={alCambiarFiltro} />}
-      {filas === null ? null : filas.length === 0 ? (
+      {registros && registros.length > 0 && <FiltroTipo filtro={tipo} alCambiar={setTipo} />}
+      {filas === null ? null : filas.length === 0 && registros && registros.length > 0 ? (
+        <p class="vacio" data-test="sin-resultados">
+          Ningún registro coincide con el filtro.
+        </p>
+      ) : filas.length === 0 ? (
         <section class="vacio">
           <p>Aún no hay vuelos en tu bitácora.</p>
           <p>Cuando quieras, registra el primero: aquí tendrás todos tus vuelos a mano.</p>

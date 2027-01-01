@@ -206,6 +206,7 @@ Navegación inferior con cuatro pestañas: Vuelos, Totales, Gráficos y Ajustes.
 
 - Los registros que cumplen el filtro, de más reciente a más antiguo (por fecha y luego por hora de inicio).
 - Cada fila es una **ficha con todos los datos registrados**: fecha, matrícula y avión; tipo (vuelo o mantenimiento); ruta y tipo de vuelo (ej. `LECU → LEVS · travesía`); horas de encendido y apagado y, en un vuelo, de despegue (🛫) y aterrizaje (🛬); cuentahoras inicial → final con su diferencia; tiempo de vuelo, bloque, aterrizajes (`—` si falta) y consumo horario; litros repostados y consumidos; y observaciones (recortadas a 2 líneas). Lo que está vacío no se muestra y un mantenimiento no lleva despegue, aterrizaje, aterrizajes ni repostado.
+- Selector **Tipo de vuelo** bajo el de avión: Todos, local, travesía, instrucción, otro, Sin tipo (vuelos sin tipo) y Mantenimiento. Se combina con el filtro de avión, solo afecta a esta lista (no a Totales, Gráficos ni exportaciones) y vuelve a Todos al reabrir la app. Sin coincidencias: «Ningún registro coincide con el filtro».
 - Pulsar una fila abre el formulario para editarla.
 - Borrar pide confirmación y no se puede deshacer.
 - Botón destacado "Nuevo" que abre el formulario.
@@ -355,6 +356,7 @@ Cada criterio se puede comprobar a mano.
 | CA-37 | En el formulario, el botón Pizarra abre una pantalla en blanco donde se dibuja con el dedo; "← Registro" vuelve al formulario con los datos intactos y reabrir la pizarra muestra los trazos. "Borrar" pide confirmación y la deja en blanco. Guardar el vuelo la borra; volver sin guardar no. Recargar la app la deja en blanco |
 | CA-38 | El campo Aterrizajes aparece después del cuentahoras de fin, solo en un vuelo, y propone `1`. Un vuelo sin aterrizajes, con `0` o con `1,5` no se guarda. Con `2`, la ficha de la lista lo muestra, el CSV y el JSON lo incluyen y los totales lo suman. Un vuelo anterior sin el dato se muestra con `—`, se restaura e importa en blanco y no suma |
 | CA-39 | En Ajustes, "Borrar todos los registros" no borra nada hasta escribir `BORRAR`; "Cancelar" lo deja todo igual. Tras confirmar, la lista queda vacía, los totales a 0, el catálogo de aviones y el campo base siguen ahí, y restaurar una copia JSON hecha antes recupera los registros idénticos |
+| CA-40 | En Vuelos, con un vuelo `travesía`, otro `local` y otro sin tipo, elegir «Travesía» deja solo el primero, «Sin tipo» solo el tercero, «Instrucción» muestra «Ningún registro coincide con el filtro» y «Todos» devuelve los tres. El filtro no afecta a Totales ni a Gráficos |
 
 ## 10. Fuera de alcance de la versión 1
 
@@ -364,7 +366,7 @@ Confirmado por el diseño:
 - Horas en UTC y vuelos que cruzan la medianoche.
 - Comprobar la coherencia entre vuelos consecutivos (por ejemplo, que el cuentahoras de inicio coincida con el fin del vuelo anterior).
 - Otros idiomas distintos del español y otras unidades distintas de litros.
-- Filtros por rango de fechas, por tipo de registro o por tipo de vuelo (solo existe el filtro por avión).
+- Filtros por rango de fechas (el filtro por avión es global; el de tipo de vuelo existe solo en la lista, sección 6.1).
 - Totales o gráficos agrupados por tipo de vuelo o por aeródromo.
 - Importar desde formatos distintos del CSV de la sección 7.1, o desde otras aplicaciones.
 - Imprimir o exportar a PDF.

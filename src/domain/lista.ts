@@ -2,11 +2,23 @@
 import { bloqueMin, consumoLh, cuentahorasDec, vueloMin } from "./calculos";
 import { aDecimas, formatearCuentahoras } from "./cuentahoras";
 import { SIN_VALOR, textoConsumo, textoCuentahoras, textoDuracion, textoFecha, textoLitros } from "./formato";
-import type { Registro } from "./tipos";
+import type { Registro, TipoVuelo } from "./tipos";
 
 /** Del más reciente al más antiguo: por fecha y, el mismo día, por hora de inicio. */
 export function ordenarRecientes(registros: Registro[]): Registro[] {
   return [...registros].sort((a, b) => (b.fecha + b.horaInicio).localeCompare(a.fecha + a.horaInicio));
+}
+
+/** Filtro de la lista por tipo: "" = todos; "sin-tipo" = vuelos sin tipo; "mantenimiento" = solo mantenimientos. */
+export type FiltroTipo = "" | TipoVuelo | "sin-tipo" | "mantenimiento";
+
+export function filtrarPorTipo(registros: Registro[], filtro: FiltroTipo): Registro[] {
+  if (filtro === "") return registros;
+  return registros.filter((r) => {
+    if (filtro === "mantenimiento") return r.tipo === "mantenimiento";
+    if (r.tipo !== "vuelo") return false;
+    return filtro === "sin-tipo" ? r.tipoVuelo === undefined : r.tipoVuelo === filtro;
+  });
 }
 
 export interface FilaLista {
